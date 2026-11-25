@@ -26,11 +26,13 @@ class FurnitureEditActivity : AppCompatActivity() {
         val etFurnitureWidth = findViewById<EditText>(R.id.etFurnitureWidth)
         val etFurnitureHeight = findViewById<EditText>(R.id.etFurnitureHeight)
         val btnSaveFurniture = findViewById<Button>(R.id.btnSaveFurniture)
+        val verticalHeight = findViewById<EditText>(R.id.etFurnitureVerticalHeight)
 
         if (current != null && savedInstanceState == null) {
             etFurnitureName.setText(current.name)
             etFurnitureWidth.setText(current.width.toString())
             etFurnitureHeight.setText(current.depth.toString())
+            verticalHeight.setText(current.height?.toString().orEmpty())
         }
 
         // 저장하기 버튼 클릭 시
@@ -38,11 +40,17 @@ class FurnitureEditActivity : AppCompatActivity() {
             val name = etFurnitureName.text.toString().trim()
             val width = etFurnitureWidth.text.toString().toDoubleOrNull()
             val depth = etFurnitureHeight.text.toString().toDoubleOrNull()
+            val heightText = verticalHeight.text.toString().trim()
+            val height = heightText.toDoubleOrNull()
+            if (heightText.isNotEmpty() && (height == null || !height.isFinite() || height <= 0)) {
+                verticalHeight.error = "0보다 큰 높이를 입력해 주세요."
+                return@setOnClickListener
+            }
 
             if (name.isEmpty() || width == null || depth == null || !width.isFinite() || !depth.isFinite() || width <= 0 || depth <= 0) {
                 Toast.makeText(this, "이름과 0보다 큰 가로·세로 크기를 입력해주세요.", Toast.LENGTH_SHORT).show()
             } else {
-                FurnitureCatalog.save(furnitureId, name, width, depth)
+                FurnitureCatalog.save(furnitureId, name, width, depth, height)
                 finish()
             }
         }

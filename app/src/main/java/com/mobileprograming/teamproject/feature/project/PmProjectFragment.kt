@@ -104,7 +104,9 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                     Row(layout.name, primary = getString(R.string.pm_furniture_count, state.furniture(layout).size),
                         secondary = getString(R.string.pm_place), tertiary = getString(R.string.pm_duplicate),
                         onPrimary = { state.planId = layout.id; render() },
-                        onSecondary = { external { onPmPlaceFurniture(project.id, layout.id, state.furniture(layout)) } },
+                        onSecondary = {
+                            external { onPmPlaceFurniture(project.id, layout.id, state.furniture(layout), project.baseRoomId) }
+                        },
                         onTertiary = { state.duplicatePlan(layout.id); render() },
                         onDelete = { confirm { state.deletePlan(layout.id); render() } })
                 }

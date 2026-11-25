@@ -1,6 +1,7 @@
 package com.mobileprograming.teamproject
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -8,11 +9,14 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.ourroom.FurnitureFragment
 import com.example.ourroom.RoomFragment
 import com.mobileprograming.teamproject.databinding.ActivityMainBinding
+import com.mobileprograming.teamproject.feature.placement.PlacementActivity
+import com.mobileprograming.teamproject.feature.project.PmFurnitureUiModel
+import com.mobileprograming.teamproject.feature.project.PmProjectNavigation
 import com.mobileprograming.teamproject.feature.project.PmWorkspaceDestinations
 import com.mobileprograming.teamproject.feature.project.PmWorkspaceFragment
 import com.mobileprograming.teamproject.feature.project.PmWorkspaceTab
 
-class MainActivity : AppCompatActivity(), PmWorkspaceDestinations {
+class MainActivity : AppCompatActivity(), PmWorkspaceDestinations, PmProjectNavigation {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -34,5 +38,18 @@ class MainActivity : AppCompatActivity(), PmWorkspaceDestinations {
         PmWorkspaceTab.ROOM -> RoomFragment()
         PmWorkspaceTab.FURNITURE -> FurnitureFragment()
         PmWorkspaceTab.PROJECTS, PmWorkspaceTab.MY_PAGE -> null
+    }
+
+    override fun onPmPlaceFurniture(
+        projectId: String,
+        planId: String,
+        furniture: List<PmFurnitureUiModel>,
+        baseRoomId: Int?,
+    ) {
+        startActivity(PlacementActivity.createIntent(this, projectId, planId, furniture.map { it.id }, baseRoomId))
+    }
+
+    override fun onPmShareProject(projectId: String) {
+        Toast.makeText(this, R.string.pm_unavailable, Toast.LENGTH_SHORT).show()
     }
 }

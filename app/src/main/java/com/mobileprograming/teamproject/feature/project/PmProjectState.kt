@@ -10,7 +10,12 @@ data class PmProjectUiModel(val id: String, val name: String, val shared: Boolea
 
 /** Only external destinations. Implement on an ancestor Fragment or the Activity. */
 interface PmProjectNavigation {
-    fun onPmPlaceFurniture(projectId: String, planId: String, furniture: List<PmFurnitureUiModel>)
+    fun onPmPlaceFurniture(
+        projectId: String,
+        planId: String,
+        furniture: List<PmFurnitureUiModel>,
+        baseRoomId: Int?,
+    )
     fun onPmShareProject(projectId: String)
 }
 

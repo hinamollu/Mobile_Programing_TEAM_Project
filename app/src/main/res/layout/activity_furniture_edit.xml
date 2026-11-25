@@ -42,6 +42,14 @@
         android:inputType="numberDecimal"
         android:layout_marginBottom="24dp"/>
 
+    <EditText
+        android:id="@+id/etFurnitureVerticalHeight"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:hint="높이 (m, 선택)"
+        android:inputType="numberDecimal" />
+
     <!-- 저장 버튼 -->
     <androidx.appcompat.widget.AppCompatButton
         style="@style/pm_CompactButton"
