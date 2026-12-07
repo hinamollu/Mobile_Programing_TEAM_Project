@@ -32,7 +32,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.util.UUID
 import kotlin.math.roundToLong
 
 /** 저장 요청과 다시 불러오기를 한 줄로 세운다 (화면 회전 중에도 순서 보장). */
@@ -286,13 +285,7 @@ class PlacementActivity : AppCompatActivity() {
         val menu = PopupMenu(this, anchor)
         for (type in FixtureType.entries) {
             menu.menu.add("${type.label} 추가").setOnMenuItemClickListener {
-                val wall = if (type == FixtureType.DOOR) RoomWall.BOTTOM else RoomWall.TOP
-                val fixture = RoomFixture(
-                    UUID.randomUUID().toString(), type, wall,
-                    (wall.length(roomSize) - type.defaultWidth) / 2, type.defaultWidth,
-                    elevation = if (type == FixtureType.OUTLET) 300 else 900,
-                ).fittedTo(roomSize)
-                editFixture(fixture)
+                editFixture(RoomFixture.centeredOnWall(type, roomSize))
                 true
             }
         }

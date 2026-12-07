@@ -39,6 +39,11 @@
     <string name="room_form_size">방 크기</string>
     <string name="room_form_note">문·창문·콘센트는 배치 화면의 \'방 환경 설정\'에서 추가할 수 있어요.</string>
     <string name="room_form_create">방 추가하기</string>
+    <string name="room_openings_title">문·창문·콘센트</string>
+    <string name="room_openings_add">+ 추가</string>
+    <string name="room_openings_empty">아직 등록한 요소가 없어요. 문과 창문을 추가하면 가구가 가리는지 배치 화면에서 확인할 수 있어요.</string>
+    <string name="room_openings_note">여기서 바꾼 내용은 이후에 새로 만드는 프로젝트부터 적용돼요.</string>
+    <string name="room_opening_detail">%1$s 벽 · 너비 %2$dmm</string>
     <string name="room_preset_studio">원룸 3.0 × 4.0m</string>
     <string name="room_preset_small">작은방 2.7 × 3.0m</string>
     <string name="room_preset_master">안방 3.6 × 4.2m</string>
