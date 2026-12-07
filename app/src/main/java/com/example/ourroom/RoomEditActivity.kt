@@ -1,11 +1,14 @@
 package com.example.ourroom
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.IdRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import com.mobileprograming.teamproject.R
 import com.mobileprograming.teamproject.data.Backend
 import com.mobileprograming.teamproject.data.RoomRequest
@@ -19,7 +22,7 @@ class RoomEditActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_room_edit)
-        findViewById<android.view.View>(R.id.roomEditForm).applyEditorInsets()
+        findViewById<View>(R.id.roomEditForm).applyEditorInsets()
 
         val roomId = intent.getStringExtra(EXTRA_ROOM_ID)
         val name = findViewById<EditText>(R.id.etRoomName)
@@ -30,6 +33,17 @@ class RoomEditActivity : AppCompatActivity() {
         val sizeError = findViewById<TextView>(R.id.roomSizeError).apply { hideOnEdit(width, length) }
         bindEditorToolbar(if (roomId == null) R.string.room_add_title else R.string.room_edit_title)
         save.setText(if (roomId == null) R.string.room_form_create else R.string.form_save)
+
+        if (roomId == null) {
+            findViewById<View>(R.id.roomPresetChips).isVisible = true
+            for (preset in ROOM_PRESETS) {
+                findViewById<View>(preset.chipId).setOnClickListener {
+                    if (name.text.isBlank()) name.setText(preset.name)
+                    width.setText(formatMeters(preset.width))
+                    length.setText(formatMeters(preset.length))
+                }
+            }
+        }
 
         if (roomId != null && savedInstanceState == null) {
             save.isEnabled = false
@@ -66,7 +80,16 @@ class RoomEditActivity : AppCompatActivity() {
         }
     }
 
+    private class RoomPreset(@IdRes val chipId: Int, val name: String, val width: Int, val length: Int)
+
     companion object {
         const val EXTRA_ROOM_ID = "room_id"
+
+        private val ROOM_PRESETS = listOf(
+            RoomPreset(R.id.room_preset_studio, "원룸", 3_000, 4_000),
+            RoomPreset(R.id.room_preset_small, "작은방", 2_700, 3_000),
+            RoomPreset(R.id.room_preset_master, "안방", 3_600, 4_200),
+            RoomPreset(R.id.room_preset_living, "거실", 4_500, 5_500),
+        )
     }
 }
