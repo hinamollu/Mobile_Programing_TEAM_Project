@@ -40,14 +40,12 @@ class LoginActivity : AppCompatActivity() {
         val displayName = findViewById<EditText>(R.id.loginDisplayName)
         val submit = findViewById<Button>(R.id.loginSubmit)
         val toggle = findViewById<Button>(R.id.loginToggle)
-        val subtitle = findViewById<TextView>(R.id.loginSubtitle)
         findViewById<TextView>(R.id.loginServer).text = getString(R.string.auth_server, Backend.baseUrl)
 
         fun applyMode() {
             displayName.visibility = if (signupMode) View.VISIBLE else View.GONE
             submit.setText(if (signupMode) R.string.auth_signup else R.string.auth_login)
             toggle.setText(if (signupMode) R.string.auth_to_login else R.string.auth_to_signup)
-            subtitle.setText(if (signupMode) R.string.auth_signup_subtitle else R.string.auth_login_subtitle)
         }
         signupMode = savedInstanceState?.getBoolean(STATE_SIGNUP) ?: false
         applyMode()

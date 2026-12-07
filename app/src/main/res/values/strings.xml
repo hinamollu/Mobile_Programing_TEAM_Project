@@ -1,12 +1,12 @@
 <resources>
     <string name="app_name">Our room</string>
+    <string name="auth_brand_tagline">함께 꾸미는 우리 집</string>
+    <string name="auth_brand_name">아워룸</string>
     <string name="auth_login">로그인</string>
     <string name="auth_signup">회원가입</string>
     <string name="auth_logout">로그아웃</string>
-    <string name="auth_to_signup">계정이 없으신가요? 회원가입</string>
+    <string name="auth_to_signup">회원가입</string>
     <string name="auth_to_login">이미 계정이 있으신가요? 로그인</string>
-    <string name="auth_login_subtitle">로그인하고 내 방을 꾸며 보세요.</string>
-    <string name="auth_signup_subtitle">새 계정을 만들어 주세요.</string>
     <string name="auth_email">이메일</string>
     <string name="auth_password">비밀번호</string>
     <string name="auth_display_name">이름 (닉네임)</string>
