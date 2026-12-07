@@ -9,7 +9,6 @@ import android.widget.Button
 import android.widget.Spinner
 import android.widget.CheckBox
 import android.widget.EditText
-import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -51,7 +50,6 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         val onPrimary: () -> Unit = {},
         val onSecondary: () -> Unit = {},
         val onTertiary: (View) -> Unit = {},
-        val onDelete: (() -> Unit)? = null,
         val kind: String? = null,
         val layout: Int? = null
     )
@@ -132,12 +130,28 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
             }
             project != null -> {
                 content += project.plans.map { layout ->
-                    Row(layout.name, primary = getString(R.string.pm_furniture_count, layout.furniture.size),
-                        secondary = getString(R.string.pm_place), tertiary = getString(R.string.pm_duplicate),
-                        onPrimary = { state.planId = layout.id; render() },
-                        onSecondary = { external { onPmPlaceFurniture(project.id, layout.id) } },
-                        onTertiary = { state.duplicatePlan(layout.id) },
-                        onDelete = { confirm { state.deletePlan(layout.id) } })
+                    val place = { external { onPmPlaceFurniture(project.id, layout.id) } }
+                    Row(layout.name, getString(R.string.pm_furniture_count, layout.furniture.size),
+                        tertiary = getString(R.string.pm_plan_manage),
+                        onPrimary = place,
+                        onTertiary = { anchor ->
+                            PopupMenu(requireContext(), anchor).apply {
+                                menu.add(R.string.pm_place).setOnMenuItemClickListener { place(); true }
+                                menu.add(getString(R.string.pm_plan_select_furniture, layout.furniture.size))
+                                    .setOnMenuItemClickListener { state.planId = layout.id; render(); true }
+                                menu.add(R.string.pm_plan_rename).setOnMenuItemClickListener {
+                                    nameDialog(R.string.pm_plan_rename, layout.name) { name, _ ->
+                                        state.renamePlan(layout.id, name)
+                                    }; true
+                                }
+                                menu.add(R.string.pm_duplicate).setOnMenuItemClickListener {
+                                    state.duplicatePlan(layout.id); true
+                                }
+                                menu.add(R.string.pm_delete).setOnMenuItemClickListener {
+                                    confirm { state.deletePlan(layout.id) }; true
+                                }
+                            }.show()
+                        })
                 }
                 add.contentDescription = getString(R.string.pm_plan_add)
                 add.setOnClickListener {
@@ -333,7 +347,6 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
             val row = items[position]
             return when {
                 row.layout != null -> row.layout
-                row.secondary != null -> R.layout.pm_item_card
                 row.tertiary != null -> R.layout.pm_item_project
                 row.primary != null -> R.layout.pm_item_furniture
                 else -> R.layout.pm_item_section
@@ -347,7 +360,10 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
             val root = holder.root
             root.findViewById<TextView>(R.id.pm_name).text = row.name
             root.findViewById<TextView>(R.id.pm_info)?.text = row.info
-            root.findViewById<TextView>(R.id.pm_kind)?.text = row.kind
+            root.findViewById<TextView>(R.id.pm_kind)?.apply {
+                text = row.kind
+                visibility = if (row.kind == null) View.GONE else View.VISIBLE
+            }
             fun button(id: Int, label: String?, action: (View) -> Unit) {
                 val control = root.findViewById<View>(id) ?: return
                 if (control is Button) control.text = label
@@ -361,10 +377,6 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
             if (getItemViewType(position) == R.layout.pm_item_project) {
                 root.setOnClickListener { row.onPrimary() }
                 root.isFocusable = true
-            }
-            root.findViewById<ImageButton>(R.id.pm_delete)?.apply {
-                contentDescription = getString(R.string.pm_delete_named, row.name)
-                setOnClickListener { row.onDelete?.invoke() }
             }
         }
     }

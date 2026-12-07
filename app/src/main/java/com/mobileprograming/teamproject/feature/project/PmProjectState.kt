@@ -156,6 +156,11 @@ class PmProjectState : ViewModel() {
         loadSnapshot()
     }
 
+    fun renamePlan(id: String, name: String) = task {
+        Backend.call { renameLayout(id, NameRequest(name)) }
+        loadSnapshot()
+    }
+
     fun deletePlan(id: String) = task {
         Backend.call { deleteLayout(id) }
         if (planId == id) planId = null

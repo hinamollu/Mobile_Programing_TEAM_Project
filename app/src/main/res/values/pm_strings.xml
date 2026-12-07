@@ -28,14 +28,16 @@
     <string name="pm_furniture_title">%1$s / 선택 가구</string>
     <string name="pm_project_title">프로젝트 / %1$s</string>
     <string name="pm_plan_count">%1$d개 배치안</string>
-    <string name="pm_furniture_count">가구 %1$d개 ›</string>
+    <string name="pm_furniture_count">가구 %1$d개</string>
     <string name="pm_selected_count">선택 가구 %1$d개</string>
-    <string name="pm_delete_named">%1$s 삭제</string>
     <string name="pm_catalog_empty">추가할 수 있는 가구가 없습니다.</string>
 <string name="pm_tab_room">방</string><string name="pm_tab_furniture">가구</string><string name="pm_tab_projects">배치</string><string name="pm_tab_mypage">마이페이지</string><string name="pm_placeholder">팀원 개발안 넣을 공간</string>    <string name="pm_base_room">내 방</string>
     <string name="pm_need_room">프로젝트에는 기준 방이 필요합니다. 먼저 \'방\' 탭에서 방을 만들어 주세요.</string>
     <string name="pm_leave">프로젝트 나가기</string>
     <string name="pm_leave_title">이 프로젝트에서 나가시겠습니까?</string>
+    <string name="pm_plan_manage">배치안 관리</string>
+    <string name="pm_plan_select_furniture">선택 가구 보기 (%1$d개)</string>
+    <string name="pm_plan_rename">이름 변경</string>
     <string name="pm_invite">멤버 초대</string>
     <string name="pm_invite_title">초대할 친구 선택</string>
     <string name="pm_invite_send">초대하기</string>
