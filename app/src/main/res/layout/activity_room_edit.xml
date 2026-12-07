@@ -40,6 +40,10 @@
                         android:inputType="textCapSentences"
                         android:maxLength="100" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/roomNameError"
+                    style="@style/Form.Error" />
             </LinearLayout>
 
             <LinearLayout
@@ -102,6 +106,10 @@
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/roomSizeError"
+                    style="@style/Form.Error" />
             </LinearLayout>
 
             <TextView

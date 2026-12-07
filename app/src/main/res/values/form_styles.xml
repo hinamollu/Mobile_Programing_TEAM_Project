@@ -57,6 +57,16 @@
         <item name="android:textSize">15sp</item>
     </style>
 
+    <!-- Shown under a field by showFieldError(); the field outline turns red through isActivated. -->
+    <style name="Form.Error">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textColor">@color/form_error</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
     <style name="Form.Chip" parent="Widget.Material3.Chip.Suggestion">
         <item name="chipBackgroundColor">@color/pm_mint</item>
         <item name="chipStrokeWidth">0dp</item>

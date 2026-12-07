@@ -4,6 +4,7 @@ import com.mobileprograming.teamproject.R
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
@@ -31,6 +32,9 @@ class FurnitureEditActivity : AppCompatActivity() {
         val btnSaveFurniture = findViewById<Button>(R.id.btnSaveFurniture)
         val verticalHeight = findViewById<EditText>(R.id.etFurnitureVerticalHeight)
         val type = findViewById<EditText>(R.id.etFurnitureType)
+        val nameError = findViewById<TextView>(R.id.furnitureNameError).apply { hideOnEdit(etFurnitureName) }
+        val sizeError = findViewById<TextView>(R.id.furnitureSizeError)
+            .apply { hideOnEdit(etFurnitureWidth, etFurnitureHeight, verticalHeight) }
         bindEditorToolbar(if (furnitureId == null) R.string.furniture_add_title else R.string.furniture_edit_title)
         btnSaveFurniture.setText(if (furnitureId == null) R.string.furniture_form_create else R.string.form_save)
         findViewById<ChipGroup>(R.id.furnitureTypeChips).children.forEach { chip ->
@@ -63,10 +67,10 @@ class FurnitureEditActivity : AppCompatActivity() {
             val height = parseMetersToMm(verticalHeight.text.toString())
             val typeText = type.text.toString().trim().ifEmpty { DEFAULT_TYPE }
             when {
-                name.isEmpty() -> etFurnitureName.error = "가구 이름을 입력해 주세요."
-                width == null -> etFurnitureWidth.error = "0보다 크고 100m 이하인 가로 크기를 입력해 주세요."
-                depth == null -> etFurnitureHeight.error = "0보다 크고 100m 이하인 세로 크기를 입력해 주세요."
-                height == null -> verticalHeight.error = "0보다 크고 100m 이하인 높이를 입력해 주세요."
+                name.isEmpty() -> etFurnitureName.showFieldError(nameError, "가구 이름을 입력해 주세요.")
+                width == null -> etFurnitureWidth.showFieldError(sizeError, "0보다 크고 100m 이하인 가로 크기를 입력해 주세요.")
+                depth == null -> etFurnitureHeight.showFieldError(sizeError, "0보다 크고 100m 이하인 세로 크기를 입력해 주세요.")
+                height == null -> verticalHeight.showFieldError(sizeError, "0보다 크고 100m 이하인 높이를 입력해 주세요.")
                 else -> {
                     btnSaveFurniture.isEnabled = false
                     val body = FurnitureRequest(name.take(100), typeText, width, depth, height)

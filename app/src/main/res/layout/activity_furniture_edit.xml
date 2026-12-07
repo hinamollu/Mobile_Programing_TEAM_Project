@@ -43,6 +43,10 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/furnitureNameError"
+                    style="@style/Form.Error" />
+
+                <TextView
                     style="@style/Form.Label"
                     android:layout_marginTop="16dp"
                     android:text="@string/furniture_form_type" />
@@ -181,6 +185,10 @@
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/furnitureSizeError"
+                    style="@style/Form.Error" />
 
                 <TextView
                     android:layout_width="match_parent"
