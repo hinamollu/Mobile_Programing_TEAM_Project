@@ -1,73 +1,213 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/furnitureEditForm"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:background="@color/pm_card"
+    android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="가구 추가하기"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="24dp"/>
+    <include layout="@layout/view_editor_toolbar" />
 
-    <!-- 가구 이름 입력 -->
-    <EditText
-        android:id="@+id/etFurnitureName"
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/pm_background">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout style="@style/Form.Card">
+
+                <TextView
+                    style="@style/Form.Section"
+                    android:text="@string/form_section_basic" />
+
+                <TextView
+                    style="@style/Form.Label"
+                    android:text="@string/furniture_form_name" />
+
+                <LinearLayout style="@style/Form.Field">
+
+                    <EditText
+                        android:id="@+id/etFurnitureName"
+                        style="@style/Form.Input"
+                        android:hint="@string/furniture_form_name_hint"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:maxLength="100" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Form.Label"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/furniture_form_type" />
+
+                <LinearLayout style="@style/Form.Field">
+
+                    <EditText
+                        android:id="@+id/etFurnitureType"
+                        style="@style/Form.Input"
+                        android:hint="@string/furniture_form_type_hint"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:maxLength="50" />
+                </LinearLayout>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/furnitureTypeChips"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    app:chipSpacingHorizontal="8dp">
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Form.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="침대" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Form.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="책상" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Form.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="의자" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Form.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="소파" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Form.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="수납장" />
+                </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Form.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Form.Section"
+                    android:text="@string/furniture_form_size" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Form.Label"
+                            android:text="@string/form_width" />
+
+                        <LinearLayout style="@style/Form.Field">
+
+                            <EditText
+                                android:id="@+id/etFurnitureWidth"
+                                style="@style/Form.Input"
+                                android:hint="@string/form_size_hint"
+                                android:importantForAutofill="no"
+                                android:inputType="numberDecimal" />
+
+                            <TextView style="@style/Form.Unit" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Form.Label"
+                            android:text="@string/form_length" />
+
+                        <LinearLayout style="@style/Form.Field">
+
+                            <EditText
+                                android:id="@+id/etFurnitureHeight"
+                                style="@style/Form.Input"
+                                android:hint="@string/form_size_hint"
+                                android:importantForAutofill="no"
+                                android:inputType="numberDecimal" />
+
+                            <TextView style="@style/Form.Unit" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Form.Label"
+                            android:text="@string/form_height" />
+
+                        <LinearLayout style="@style/Form.Field">
+
+                            <EditText
+                                android:id="@+id/etFurnitureVerticalHeight"
+                                style="@style/Form.Input"
+                                android:hint="@string/form_size_hint"
+                                android:importantForAutofill="no"
+                                android:inputType="numberDecimal" />
+
+                            <TextView style="@style/Form.Unit" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/furniture_form_size_note"
+                    android:textColor="#858A90"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="가구 이름 (예: 2인용 소파)"
-        android:inputType="text"
-        android:layout_marginBottom="16dp"/>
+        android:background="@color/pm_card"
+        android:elevation="4dp"
+        android:padding="16dp">
 
-    <!-- 가로 크기 입력 -->
-    <EditText
-        android:id="@+id/etFurnitureWidth"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="가로 크기 (m)"
-        android:inputType="numberDecimal"
-        android:layout_marginBottom="16dp"/>
-
-    <!-- 세로 크기 입력 -->
-    <EditText
-        android:id="@+id/etFurnitureHeight"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="세로 크기 (m)"
-        android:inputType="numberDecimal"
-        android:layout_marginBottom="24dp"/>
-
-    <EditText
-        android:id="@+id/etFurnitureVerticalHeight"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:hint="높이 (m)"
-        android:inputType="numberDecimal" />
-
-    <EditText
-        android:id="@+id/etFurnitureType"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
-        android:hint="종류 (예: 침대, 책상 · 선택)"
-        android:inputType="text"
-        android:maxLength="50" />
-
-    <!-- 저장 버튼 -->
-    <androidx.appcompat.widget.AppCompatButton
-        style="@style/pm_CompactButton"
-        android:layout_gravity="end"
-        android:background="@drawable/pm_primary_background"
-        android:textColor="#FFFFFF"
-        android:id="@+id/btnSaveFurniture"
-        android:layout_width="116dp"
-        android:layout_height="40dp"
-        android:text="저장하기"/>
-
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnSaveFurniture"
+            style="@style/pm_CompactButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/pm_primary_background"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </FrameLayout>
 </LinearLayout>

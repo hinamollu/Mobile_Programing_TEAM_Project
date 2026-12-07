@@ -6,6 +6,9 @@ import android.widget.Button
 import android.widget.EditText
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.children
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.mobileprograming.teamproject.data.Backend
 import com.mobileprograming.teamproject.data.FurnitureRequest
 import com.mobileprograming.teamproject.data.formatMeters
@@ -28,6 +31,11 @@ class FurnitureEditActivity : AppCompatActivity() {
         val btnSaveFurniture = findViewById<Button>(R.id.btnSaveFurniture)
         val verticalHeight = findViewById<EditText>(R.id.etFurnitureVerticalHeight)
         val type = findViewById<EditText>(R.id.etFurnitureType)
+        bindEditorToolbar(if (furnitureId == null) R.string.furniture_add_title else R.string.furniture_edit_title)
+        btnSaveFurniture.setText(if (furnitureId == null) R.string.furniture_form_create else R.string.form_save)
+        findViewById<ChipGroup>(R.id.furnitureTypeChips).children.forEach { chip ->
+            chip.setOnClickListener { type.setText((chip as Chip).text) }
+        }
 
         if (furnitureId != null && savedInstanceState == null) {
             btnSaveFurniture.isEnabled = false

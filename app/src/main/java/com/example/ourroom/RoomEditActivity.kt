@@ -25,6 +25,8 @@ class RoomEditActivity : AppCompatActivity() {
         val width = findViewById<EditText>(R.id.etWidth)
         val length = findViewById<EditText>(R.id.etHeight)
         val save = findViewById<Button>(R.id.btnSave)
+        bindEditorToolbar(if (roomId == null) R.string.room_add_title else R.string.room_edit_title)
+        save.setText(if (roomId == null) R.string.room_form_create else R.string.form_save)
 
         if (roomId != null && savedInstanceState == null) {
             save.isEnabled = false

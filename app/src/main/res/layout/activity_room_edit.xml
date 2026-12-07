@@ -3,26 +3,135 @@
     android:id="@+id/roomEditForm"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:background="@color/pm_card"
+    android:orientation="vertical">
 
-    <EditText android:id="@+id/etRoomName" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences" android:hint="방 이름" />
+    <include layout="@layout/view_editor_toolbar" />
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <EditText android:id="@+id/etWidth" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:hint="가로(m)" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/etHeight" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:hint="세로(m)" android:inputType="numberDecimal" />
-    </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/pm_background">
 
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="문·창문·콘센트는 프로젝트의 배치 화면에서 '방 환경 설정'으로 추가합니다." android:textColor="#858A90" android:textSize="12sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-    <androidx.appcompat.widget.AppCompatButton
-        style="@style/pm_CompactButton"
-        android:layout_gravity="end"
-        android:background="@drawable/pm_primary_background"
-        android:textColor="#FFFFFF"
-        android:id="@+id/btnSave"
-        android:layout_width="116dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="24dp"
-        android:text="방 저장하기" />
+            <LinearLayout style="@style/Form.Card">
+
+                <TextView
+                    style="@style/Form.Section"
+                    android:text="@string/form_section_basic" />
+
+                <TextView
+                    style="@style/Form.Label"
+                    android:text="@string/room_form_name" />
+
+                <LinearLayout style="@style/Form.Field">
+
+                    <EditText
+                        android:id="@+id/etRoomName"
+                        style="@style/Form.Input"
+                        android:hint="@string/room_form_name_hint"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences"
+                        android:maxLength="100" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Form.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Form.Section"
+                    android:text="@string/room_form_size" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Form.Label"
+                            android:text="@string/form_width" />
+
+                        <LinearLayout style="@style/Form.Field">
+
+                            <EditText
+                                android:id="@+id/etWidth"
+                                style="@style/Form.Input"
+                                android:hint="@string/form_size_hint"
+                                android:importantForAutofill="no"
+                                android:inputType="numberDecimal" />
+
+                            <TextView style="@style/Form.Unit" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Form.Label"
+                            android:text="@string/form_length" />
+
+                        <LinearLayout style="@style/Form.Field">
+
+                            <EditText
+                                android:id="@+id/etHeight"
+                                style="@style/Form.Input"
+                                android:hint="@string/form_size_hint"
+                                android:importantForAutofill="no"
+                                android:inputType="numberDecimal" />
+
+                            <TextView style="@style/Form.Unit" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/form_note_background"
+                android:lineSpacingExtra="3sp"
+                android:padding="14dp"
+                android:text="@string/room_form_note"
+                android:textColor="@color/pm_ink"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/pm_card"
+        android:elevation="4dp"
+        android:padding="16dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnSave"
+            style="@style/pm_CompactButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/pm_primary_background"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </FrameLayout>
 </LinearLayout>
