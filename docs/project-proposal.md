@@ -1,3 +1,5 @@
+> This document keeps the plan as proposed. What was actually built and what changed is listed in [As built](#as-built) at the end.
+
 - Purpose and Necessity
 
     **Problem to solve:** When arranging furniture in a room, taking into account the door's swing radius and the window positions often ends up forcing you to overhaul the entire layout. This app makes furniture arrangement easy in such cases.
@@ -77,6 +79,17 @@
             Duplicate Project
 
     4. Differentiating Features
+
+        **Placement warnings for doors, windows and outlets:** While furniture is dragged or rotated, the placement
+        screen warns about furniture that blocks a door's 90° swing, stands taller than a window sill and covers the
+        window, or may cover an outlet. Overlapping furniture and furniture outside the room are reported too.
+        (`PlacementCollision.check`, warning area of the placement screen)
+
+        **Co-editing with friends:** Invite a friend to a project and edit the same layout together. When one person
+        moves furniture, the other screen shows it within 5 seconds. (Project menu "멤버 초대", placement screen)
+
+        **Comparing layouts:** Create and duplicate several layouts in one project to compare arrangements of the same room.
+
 - UI Overview
 
     ![Preview](/docs/assets/preview.png)
@@ -123,6 +136,8 @@
 
 Technologies Used
 
+> The stack below is the original plan. The app uses its own server instead of Firebase and Room DB; see [As built](#as-built).
+
 #### 1. Android Jetpack Components
 
   RecyclerView : A list widget that makes scrolling smooth when displaying dozens of rooms or furniture items, by recycling cells (Views) that have scrolled off-screen—applying only new data to them instead of removing them from memory
@@ -152,3 +167,20 @@ Lead Frontend : Yunseok Oh
 Lead Backend : Minhyung Lee
 
 Project Lead & Developer : Junha Kang
+
+## As built
+
+The final app implements every core feature of the proposal: room and furniture management, projects with layouts,
+and grid placement with door and window warnings. Differences from the proposal and their reasons:
+
+| Item | Proposal | As built | Reason |
+| --- | --- | --- | --- |
+| Data storage | On-device Room DB, Firebase Firestore | Own server (`server/`, Bun, Hono, Drizzle, SQLite) called through Retrofit | Keep linked data (projects, layouts, member roles) and owner/editor permission checks in one place |
+| Login | Firebase Authentication | Email sign-up and login on the server; the token is kept in SharedPreferences | Authentication moved to the same server as the data |
+| Co-editing sync | Firestore real-time sync | Check the project revision every 5 seconds and reload only when it changed | The server bumps a revision on every change, so no extra infrastructure is needed |
+| Sharing | Only invited roommates (UIDs) can access | Friend request by email → accept → the project owner invites a friend → the invitee accepts | Strangers cannot join a project without an accepted friendship |
+| Bottom bar | Room / Furniture / Layout / Settings | Room / Furniture / Layout / My Page | Account info, logout and friends live in one tab instead of Settings |
+| Creating a room | Counts of doors, windows and outlets | Positioned elements instead of counts: the "문·창문·콘센트" card in the room editor and "방 환경 설정" on the placement screen | Counts alone cannot tell where a door swings or where a window is |
+| Room presets | "Use preset" popup behind (+) | Size preset chips on the add room form (원룸, 작은방, 안방, 거실) | No extra popup before typing |
+| Adding furniture to a layout | ⋯ menu on the placement screen | Pick furniture on the project's layout screen, then "배치하기"; the placement ⋯ menu adds doors, windows and outlets | The placement screen focuses on positions; choosing furniture happens in the list |
+| SharedPreferences | Last edited room, first launch flag | Login token and whether the first-run hint was shown | Data lives on the server, so the device keeps only the session and the hint flag |

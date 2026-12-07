@@ -62,16 +62,32 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:gravity="end|center_vertical"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
         android:paddingHorizontal="16dp">
+
+        <!-- pm_CompactButton sets android:padding=0, which overrides paddingHorizontal, so width comes from minWidth. -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/placementAddFurniture"
+            style="@style/pm_CompactButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/pm_outline"
+            android:minWidth="112dp"
+            android:text="+ 가구 추가"
+            android:textColor="@color/pm_teal" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/placementEnvironmentMode"
             style="@style/pm_CompactButton"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
-            android:paddingHorizontal="14dp"
+            android:minWidth="140dp"
             android:background="@drawable/pm_primary_background"
             android:backgroundTint="#DCEFEB"
             android:text="⚙ 방 환경 설정"

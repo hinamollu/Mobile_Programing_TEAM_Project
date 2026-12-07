@@ -85,11 +85,16 @@ class PlacementView @JvmOverloads constructor(
         recheck()
     }
 
+    /** 사용자가 가구나 문·창문을 끌고 있는 중. */
+    val isDragging: Boolean get() = dragging != null || draggingFixture != null
+
+    /** 같은 id의 가구가 남아 있으면 선택을 유지한다 (다른 멤버의 변경을 다시 불러올 때). */
     fun setItems(newItems: List<PlacedItem>) {
+        val selectedId = selected?.id
         items.clear()
         items.addAll(newItems)
         items.forEach { it.clampInto(room) }
-        selected = null
+        selected = items.find { it.id == selectedId }
         dragging = null
         recheck()
     }
@@ -171,6 +176,14 @@ class PlacementView @JvmOverloads constructor(
         canvas.drawRect(roomRect, floorPaint)
         drawGrid(canvas, roomRect)
         items.forEach { drawItem(canvas, it) }
+        canvas.save()
+        canvas.clipRect(roomRect)
+        for (item in items) {
+            for (swing in item.doorSwings()) {
+                drawDoorSwing(canvas, swing, 0x66FFCB37, WARN_AMBER)
+            }
+        }
+        canvas.restore()
         drawOverlaps(canvas)
         canvas.drawRect(roomRect, wallPaint)
         drawFixtures(canvas)
@@ -204,30 +217,35 @@ class PlacementView @JvmOverloads constructor(
                 canvas.drawLine(x1, y1, x2, y2, fixturePaint)
             }
             if (fixture.type == FixtureType.DOOR) {
-                val swing = fixture.swing(size)
-                val x = originX + swing.hinge.x * scale
-                val y = originY + swing.hinge.y * scale
-                val radius = fixture.width * scale
-                val bounds = RectF(x - radius, y - radius, x + radius, y + radius)
-                val angle = when (swing.quadrant) {
-                    DoorSwingQuadrant.LOWER_RIGHT -> 0f
-                    DoorSwingQuadrant.LOWER_LEFT -> 90f
-                    DoorSwingQuadrant.UPPER_LEFT -> 180f
-                    DoorSwingQuadrant.UPPER_RIGHT -> 270f
-                }
-                swingPath.rewind()
-                swingPath.moveTo(x, y)
-                swingPath.arcTo(bounds, angle, 90f)
-                swingPath.close()
-                fixturePaint.style = Paint.Style.FILL
-                fixturePaint.color = Color.parseColor("#50E9DBCA")
-                canvas.drawPath(swingPath, fixturePaint)
-                fixturePaint.style = Paint.Style.STROKE
-                fixturePaint.strokeWidth = dp(1f)
-                fixturePaint.color = Color.parseColor("#687581")
-                canvas.drawPath(swingPath, fixturePaint)
+                drawDoorSwing(canvas, fixture.swing(size), 0x50E9DBCA, 0xFF687581.toInt())
             }
         }
+    }
+
+    private fun drawDoorSwing(canvas: Canvas, swing: DoorSwing, fill: Int, outline: Int) {
+        val scale = cellPx / GridUnits.CELL_MM
+        val x = originX + swing.hinge.x * scale
+        val y = originY + swing.hinge.y * scale
+        val radius = swing.radiusMm * scale
+        val bounds = RectF(x - radius, y - radius, x + radius, y + radius)
+        val angle = when (swing.quadrant) {
+            DoorSwingQuadrant.LOWER_RIGHT -> 0f
+            DoorSwingQuadrant.LOWER_LEFT -> 90f
+            DoorSwingQuadrant.UPPER_LEFT -> 180f
+            DoorSwingQuadrant.UPPER_RIGHT -> 270f
+        }
+        swingPath.rewind()
+        swingPath.moveTo(x, y)
+        swingPath.arcTo(bounds, angle, 90f)
+        swingPath.close()
+        fixturePaint.style = Paint.Style.FILL
+        fixturePaint.color = fill
+        canvas.drawPath(swingPath, fixturePaint)
+        fixturePaint.style = Paint.Style.STROKE
+        fixturePaint.strokeWidth = dp(1f)
+        fixturePaint.strokeCap = Paint.Cap.BUTT
+        fixturePaint.color = outline
+        canvas.drawPath(swingPath, fixturePaint)
     }
 
     private fun drawGrid(canvas: Canvas, rect: RectF) {
@@ -258,11 +276,11 @@ class PlacementView @JvmOverloads constructor(
         }
 
         val bad = report.hasHardConflict(item.id)
-        val windowWarning = item.id in report.windowOverlaps
-        val w = if (bad || windowWarning) dp(2f) else dp(1.2f)
+        val softWarning = item.id in report.windowOverlaps || report.hasFurnitureDoorConflict(item.id)
+        val w = if (bad || softWarning) dp(2f) else dp(1.2f)
         strokePaint.color = when {
             bad -> WARN_RED
-            windowWarning -> WARN_AMBER
+            softWarning -> WARN_AMBER
             else -> ink
         }
         strokePaint.strokeWidth = w

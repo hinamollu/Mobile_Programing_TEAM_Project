@@ -4,4 +4,5 @@
     <color name="pm_mint">#DDF2EE</color>
     <color name="pm_teal">#278D83</color>
     <color name="pm_ink">#23323B</color>
+    <color name="form_error">#C62828</color>
 </resources>

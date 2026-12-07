@@ -3,10 +3,14 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 
 import type { AppEnv } from '@/context'
-import { type DbOrTx, furniture } from '@/db'
+import { type DbOrTx, furniture, layouts, placements } from '@/db'
 import { conflict, requireEntity } from '@/lib/errors'
 import { newId } from '@/lib/id'
 import { idParam, mm, name, partial, uuid, validate } from '@/lib/validate'
+
+import { bumpRevision } from '@/services/revision'
+
+export const furnitureDoor = z.enum(['none', 'left', 'right', 'double'])
 
 const furnitureFields = z.object({
     name,
@@ -14,6 +18,7 @@ const furnitureFields = z.object({
     width: mm,
     length: mm,
     height: mm,
+    door: furnitureDoor.optional(),
 })
 const furnitureBody = furnitureFields.extend({ id: uuid.optional() })
 
@@ -64,12 +69,21 @@ export const furnitureRoutes = new Hono<AppEnv>()
         (c) => {
             const db = c.var.db
             const item = requireFurniture(db, c.req.valid('param').id, c.var.user.id)
-            const updated = db
-                .update(furniture)
-                .set(c.req.valid('json'))
-                .where(eq(furniture.id, item.id))
-                .returning()
-                .get()
+            const changes = c.req.valid('json')
+            const updated = db.transaction((tx) => {
+                const saved = tx.update(furniture).set(changes).where(eq(furniture.id, item.id)).returning().get()
+                if (changes.door !== undefined && changes.door !== item.door) {
+                    const affected = tx
+                        .selectDistinct({ id: layouts.projectId })
+                        .from(placements)
+                        .innerJoin(layouts, eq(layouts.id, placements.layoutId))
+                        .where(eq(placements.furnitureId, item.id))
+                        .all()
+                    tx.update(placements).set({ door: changes.door }).where(eq(placements.furnitureId, item.id)).run()
+                    for (const project of affected) bumpRevision(tx, project.id)
+                }
+                return saved
+            })
             return c.json(updated)
         },
     )

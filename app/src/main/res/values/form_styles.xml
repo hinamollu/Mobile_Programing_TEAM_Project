@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Form" />
+
+    <style name="Form.Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">20dp</item>
+        <item name="android:background">@drawable/pm_card</item>
+    </style>
+
+    <style name="Form.Section">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:textColor">@color/pm_ink</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Form.Label">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textColor">#53616A</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Container takes the focused state from its EditText so the whole field highlights. -->
+    <style name="Form.Field">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:addStatesFromChildren">true</item>
+        <item name="android:background">@drawable/form_field_background</item>
+    </style>
+
+    <style name="Form.Input">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@null</item>
+        <item name="android:textColor">@color/pm_ink</item>
+        <item name="android:textColorHint">#A6AEB5</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Form.Unit">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:text">m</item>
+        <item name="android:textColor">#858A90</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Shown under a field by showFieldError(); the field outline turns red through isActivated. -->
+    <style name="Form.Error">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textColor">@color/form_error</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="Form.Chip" parent="Widget.Material3.Chip.Suggestion">
+        <item name="chipBackgroundColor">@color/pm_mint</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="android:textColor">@color/pm_teal</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>

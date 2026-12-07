@@ -2,6 +2,7 @@ package com.mobileprograming.teamproject.feature.placement
 
 import android.content.Context
 import android.text.InputType
+import android.view.Menu
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -9,6 +10,16 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+
+/** 종류마다 "<종류> 추가" 항목을 넣는다. [onPick]은 기본 벽 가운데에 놓인 새 요소를 받는다. */
+internal fun Menu.addNewFixtureItems(room: SizeMm, onPick: (RoomFixture) -> Unit) {
+    for (type in FixtureType.entries) {
+        add("${type.label} 추가").setOnMenuItemClickListener {
+            onPick(RoomFixture.centeredOnWall(type, room))
+            true
+        }
+    }
+}
 
 internal fun Context.showRoomFixtureEditor(
     fixture: RoomFixture,

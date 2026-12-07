@@ -11,7 +11,7 @@ internal fun View.applyEditorInsets() {
     val right = paddingRight
     val bottom = paddingBottom
     ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
-        val edges = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        val edges = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
         view.updatePadding(left + edges.left, top + edges.top, right + edges.right, bottom + edges.bottom)
         insets
     }

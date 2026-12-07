@@ -1,16 +1,20 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.kapt")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-// Register this application in the team's real Firebase project, then add
-// app/google-services.json locally. Credentials are never fabricated.
-if (file("google-services.json").isFile) {
-    apply(plugin = "com.google.gms.google-services")
+// 서버 주소: local.properties 의 api.baseUrl 로 덮어쓸 수 있다 (실기기는 PC의 LAN IP 사용).
+// 기본값은 에뮬레이터에서 호스트 PC를 가리키는 10.0.2.2.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use(::load)
 }
+val apiBaseUrl = (localProperties.getProperty("api.baseUrl") ?: "http://10.0.2.2:3000/api/v1/")
+    .let { if (it.endsWith("/")) it else "$it/" }
 
 android {
     namespace = "com.mobileprograming.teamproject"
@@ -23,6 +27,17 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+    }
+
+    buildTypes {
+        debug {
+            // 개발 서버는 http 이므로 디버그 빌드에서만 평문 통신을 허용한다.
+            manifestPlaceholders["usesCleartextTraffic"] = true
+        }
+        release {
+            manifestPlaceholders["usesCleartextTraffic"] = false
+        }
     }
 
     compileOptions {
@@ -31,6 +46,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 
@@ -57,7 +73,12 @@ dependencies {
     implementation("androidx.room:room-ktx:2.8.4")
     kapt("androidx.room:room-compiler:2.8.4")
 
-    implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-firestore")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+    implementation("com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 }

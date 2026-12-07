@@ -49,6 +49,7 @@ export const placements = sqliteTable(
         width: integer('width').notNull(),
         length: integer('length').notNull(),
         height: integer('height').notNull(),
+        door: text('door', { enum: ['none', 'left', 'right', 'double'] }),
         x: integer('x').notNull(),
         y: integer('y').notNull(),
         rotation: integer('rotation').notNull().$type<0 | 90 | 180 | 270>().default(0),

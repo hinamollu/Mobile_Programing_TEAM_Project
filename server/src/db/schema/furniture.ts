@@ -15,6 +15,7 @@ export const furniture = sqliteTable(
         width: integer('width').notNull(),
         length: integer('length').notNull(),
         height: integer('height').notNull(),
+        door: text('door', { enum: ['none', 'left', 'right', 'double'] }),
         createdAt: createdAt(),
         updatedAt: updatedAt(),
     },

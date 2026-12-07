@@ -10,7 +10,7 @@ import { coord, idParam, mm, name, partial, rotation, uuid, validate } from '@/l
 import { requireLayout, requirePlacement } from '@/services/access'
 import { bumpRevision } from '@/services/revision'
 
-import { requireFurniture } from './furniture'
+import { furnitureDoor, requireFurniture } from './furniture'
 
 const position = z.object({ x: coord, y: coord, rotation: rotation.default(0) })
 
@@ -23,6 +23,7 @@ const placementBody = z.union([
         width: mm,
         length: mm,
         height: mm,
+        door: furnitureDoor.optional(),
     }),
 ])
 const placementPatch = partial(z.object({ x: coord, y: coord, rotation }))
@@ -63,6 +64,7 @@ export const placementRoutes = new Hono<AppEnv>()
                         width: item.width,
                         length: item.length,
                         height: item.height,
+                        door: item.door ?? null,
                         x: body.x,
                         y: body.y,
                         rotation: body.rotation,

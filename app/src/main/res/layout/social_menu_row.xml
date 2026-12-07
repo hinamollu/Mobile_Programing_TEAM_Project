@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="56dp" android:paddingHorizontal="16dp" android:gravity="center_vertical" android:orientation="horizontal" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true">
+<TextView android:id="@+id/social_menu_label" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="@color/pm_ink" android:textSize="16sp"/>
+<TextView android:id="@+id/social_menu_badge" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="10dp" android:paddingHorizontal="8dp" android:paddingVertical="2dp" android:background="@drawable/social_badge" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#858A90" android:textSize="22sp" android:importantForAccessibility="no"/>
+</LinearLayout>

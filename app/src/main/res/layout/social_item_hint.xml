@@ -1,0 +1,1 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/social_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="6dp" android:paddingTop="2dp" android:paddingBottom="14dp" android:textColor="#858A90" android:textSize="14sp"/>

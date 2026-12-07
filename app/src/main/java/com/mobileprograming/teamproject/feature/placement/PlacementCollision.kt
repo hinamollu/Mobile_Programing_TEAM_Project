@@ -1,5 +1,8 @@
 package com.mobileprograming.teamproject.feature.placement
 
+import kotlin.math.hypot
+import kotlin.math.sqrt
+
 data class SizeMm(val width: Int, val depth: Int) {
     init {
         require(width > 0 && depth > 0)
@@ -50,6 +53,64 @@ data class DoorSwing(
     init {
         require(id.isNotBlank())
         require(radiusMm > 0)
+    }
+
+    internal fun overlaps(other: DoorSwing, room: SizeMm? = null): Boolean {
+        val ax = hinge.x.toDouble()
+        val ay = hinge.y.toDouble()
+        val bx = other.hinge.x.toDouble()
+        val by = other.hinge.y.toDouble()
+        val radius = radiusMm.toDouble()
+        val otherRadius = other.radiusMm.toDouble()
+        val axEnd = ax + quadrant.xSign * radius
+        val ayEnd = ay + quadrant.ySign * radius
+        val bxEnd = bx + other.quadrant.xSign * otherRadius
+        val byEnd = by + other.quadrant.ySign * otherRadius
+        val left = maxOf(minOf(ax, axEnd), minOf(bx, bxEnd), if (room == null) Double.NEGATIVE_INFINITY else 0.0)
+        val right = minOf(maxOf(ax, axEnd), maxOf(bx, bxEnd), room?.width?.toDouble() ?: Double.POSITIVE_INFINITY)
+        val top = maxOf(minOf(ay, ayEnd), minOf(by, byEnd), if (room == null) Double.NEGATIVE_INFINITY else 0.0)
+        val bottom = minOf(maxOf(ay, ayEnd), maxOf(by, byEnd), room?.depth?.toDouble() ?: Double.POSITIVE_INFINITY)
+        if (left >= right || top >= bottom) return false
+
+        val radiusSquared = radius * radius
+        val otherRadiusSquared = otherRadius * otherRadius
+        fun squaredDistance(x: Double, y: Double) = x * x + y * y
+
+        // The first disk must have positive area inside the shared rectangle.
+        if (squaredDistance(ax.coerceIn(left, right) - ax, ay.coerceIn(top, bottom) - ay) >= radiusSquared) return false
+
+        val closestX = bx.coerceIn(left, right)
+        val closestY = by.coerceIn(top, bottom)
+        if (squaredDistance(closestX - ax, closestY - ay) <= radiusSquared &&
+            squaredDistance(closestX - bx, closestY - by) < otherRadiusSquared
+        ) return true
+
+        // The closest point to the second hinge lies on either the first arc or a rectangle edge.
+        val distance = hypot(bx - ax, by - ay)
+        if (distance >= radius + otherRadius) return false
+        if (distance > radius) {
+            val arcX = ax + (bx - ax) * radius / distance
+            val arcY = ay + (by - ay) * radius / distance
+            if (arcX in left..right && arcY in top..bottom) return true
+        }
+
+        fun edgeOverlaps(edge: Double, from: Double, to: Double,
+                         firstAcross: Double, firstAlong: Double,
+                         secondAcross: Double, secondAlong: Double): Boolean {
+            val delta = edge - firstAcross
+            val remaining = radiusSquared - delta * delta
+            if (remaining < 0) return false
+            val span = sqrt(remaining)
+            val start = maxOf(from, firstAlong - span)
+            val end = minOf(to, firstAlong + span)
+            if (start > end) return false
+            return squaredDistance(edge - secondAcross, secondAlong.coerceIn(start, end) - secondAlong) < otherRadiusSquared
+        }
+
+        return edgeOverlaps(left, top, bottom, ax, ay, bx, by) ||
+            edgeOverlaps(right, top, bottom, ax, ay, bx, by) ||
+            edgeOverlaps(top, left, right, ay, ax, by, bx) ||
+            edgeOverlaps(bottom, left, right, ay, ax, by, bx)
     }
 
     internal fun overlaps(footprint: FootprintMm): Boolean {

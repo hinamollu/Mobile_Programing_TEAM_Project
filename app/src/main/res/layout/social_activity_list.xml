@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/social_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/pm_background">
+<LinearLayout android:layout_width="match_parent" android:layout_height="60dp" android:paddingHorizontal="8dp" android:gravity="center_vertical" android:background="@color/pm_card" android:elevation="2dp">
+<ImageButton android:id="@+id/social_back" android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp" android:src="@drawable/pm_back" android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="@string/social_back"/>
+<TextView android:id="@+id/social_title" android:maxLines="1" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:paddingHorizontal="8dp" android:textColor="@color/pm_ink" android:textSize="20sp" android:textStyle="bold"/>
+<TextView android:id="@+id/social_action" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="48dp" android:gravity="center" android:paddingHorizontal="12dp" android:textColor="@color/pm_teal" android:textSize="14sp" android:textStyle="bold" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
+</LinearLayout>
+<androidx.recyclerview.widget.RecyclerView android:id="@+id/social_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:padding="12dp" android:clipToPadding="false"/>
+</LinearLayout>

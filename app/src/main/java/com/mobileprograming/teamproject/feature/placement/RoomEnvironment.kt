@@ -1,5 +1,7 @@
 package com.mobileprograming.teamproject.feature.placement
 
+import java.util.UUID
+
 internal enum class FixtureType(val label: String, val defaultWidth: Int) {
     DOOR("방문", 800), WINDOW("창문", 1_200), OUTLET("콘센트", 100),
 }
@@ -29,6 +31,18 @@ internal data class RoomFixture(
     val hingeAtEnd: Boolean = false,
     val opensInward: Boolean = true,
 ) {
+    companion object {
+        /** 새 요소의 기본 위치: 문은 아래쪽 벽, 창문·콘센트는 위쪽 벽의 가운데. */
+        fun centeredOnWall(type: FixtureType, room: SizeMm): RoomFixture {
+            val wall = if (type == FixtureType.DOOR) RoomWall.BOTTOM else RoomWall.TOP
+            return RoomFixture(
+                UUID.randomUUID().toString(), type, wall,
+                (wall.length(room) - type.defaultWidth) / 2, type.defaultWidth,
+                elevation = if (type == FixtureType.OUTLET) 300 else 900,
+            ).fittedTo(room)
+        }
+    }
+
     fun fittedTo(room: SizeMm): RoomFixture {
         val wallLength = wall.length(room)
         val fittedWidth = width.coerceIn(1, wallLength)
@@ -52,14 +66,5 @@ internal data class RoomFixture(
         } else {
             FootprintMm(point.copy(x = point.x - if (wall.inward < 0) margin else 0), SizeMm(margin, width))
         }
-    }
-}
-
-/** Matches the lifetime of the existing local room catalog. */
-internal object RoomEnvironmentStore {
-    private val rooms = mutableMapOf<String, List<RoomFixture>>()
-    fun load(key: String): List<RoomFixture> = rooms[key].orEmpty()
-    fun save(key: String, fixtures: List<RoomFixture>) {
-        rooms[key] = fixtures.toList()
     }
 }

@@ -1,11 +1,10 @@
 <resources>
     <string name="pm_back">뒤로</string>
-    <string name="pm_mock">임시 데이터 · 앱 종료 시 변경 내용이 초기화됩니다</string>
     <string name="pm_share">프로젝트 공유</string>
     <string name="pm_delete">삭제</string>
     <string name="pm_shared">공유 프로젝트</string>
     <string name="pm_personal">개인 프로젝트</string>
-    <string name="pm_list_title">내 배치 프로젝트</string>
+    <string name="pm_list_title">배치 프로젝트</string>
     <string name="pm_name_hint">이름 (필수, 최대 60자)</string>
     <string name="pm_name_error">이름을 입력해 주세요</string>
     <string name="pm_save">저장</string>
@@ -24,15 +23,31 @@
     <string name="pm_catalog">가구 선택</string>
     <string name="pm_empty">아직 항목이 없습니다. 아래 추가 버튼을 눌러 주세요.</string>
     <string name="pm_delete_title">삭제하시겠습니까?</string>
-    <string name="pm_delete_message">선택한 항목과 포함된 임시 데이터를 삭제합니다.</string>
-    <string name="pm_unavailable">연결된 화면이 없습니다. 팀 통합 시 콜백을 연결해 주세요.</string>
+    <string name="pm_delete_message">삭제한 항목은 되돌릴 수 없습니다.</string>
+    <string name="pm_unavailable">아직 준비 중인 기능입니다.</string>
     <string name="pm_furniture_title">%1$s / 선택 가구</string>
     <string name="pm_project_title">프로젝트 / %1$s</string>
     <string name="pm_plan_count">%1$d개 배치안</string>
-    <string name="pm_furniture_count">가구 %1$d개 ›</string>
+    <string name="pm_furniture_count">가구 %1$d개</string>
     <string name="pm_selected_count">선택 가구 %1$d개</string>
-    <string name="pm_delete_named">%1$s 삭제</string>
     <string name="pm_catalog_empty">추가할 수 있는 가구가 없습니다.</string>
 <string name="pm_tab_room">방</string><string name="pm_tab_furniture">가구</string><string name="pm_tab_projects">배치</string><string name="pm_tab_mypage">마이페이지</string><string name="pm_placeholder">팀원 개발안 넣을 공간</string>    <string name="pm_base_room">내 방</string>
-    <string name="pm_no_base_room">방 선택 안 함</string>
+    <string name="pm_need_room">프로젝트에는 기준 방이 필요합니다. 먼저 \'방\' 탭에서 방을 만들어 주세요.</string>
+    <string name="pm_leave">프로젝트 나가기</string>
+    <string name="pm_leave_title">이 프로젝트에서 나가시겠습니까?</string>
+    <string name="pm_plan_manage">배치안 관리</string>
+    <string name="pm_plan_select_furniture">선택 가구 보기 (%1$d개)</string>
+    <string name="pm_plan_rename">이름 변경</string>
+    <string name="pm_invite">멤버 초대</string>
+    <string name="pm_invite_title">초대할 친구 선택</string>
+    <string name="pm_invite_send">초대하기</string>
+    <string name="pm_invite_sent">%1$s님을 초대했어요.</string>
+    <string name="pm_invite_no_friends_title">초대할 친구가 없어요</string>
+    <string name="pm_invite_no_friends">마이페이지에서 친구를 먼저 추가해 주세요. 친구 요청이 수락되면 프로젝트에 초대할 수 있어요.</string>
+    <string name="pm_invite_not_friend">친구만 초대할 수 있어요.</string>
+    <string name="pm_invite_exists">이미 초대했거나 참여 중인 친구예요.</string>
+    <string name="pm_invites">받은 초대</string>
+    <string name="pm_invited_by">%1$s님의 초대</string>
+    <string name="pm_invite_accept">수락</string>
+    <string name="pm_invite_decline">거절</string>
 </resources>

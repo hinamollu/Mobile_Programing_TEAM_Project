@@ -30,6 +30,8 @@ object GridUnits {
         if (value.isNaN()) 1 else value.coerceIn(1.0, MAX_CELLS.toDouble()).toInt()
 }
 
+enum class FurnitureDoor { NONE, LEFT, RIGHT, DOUBLE }
+
 data class GridRoom(val cols: Int, val rows: Int)
 
 /** 칸 단위 사각형. right/bottom은 포함하지 않는다. */
@@ -50,6 +52,7 @@ class PlacedItem(
     var row: Int = 0,
     var rotation: Int = 0,
     val heightMm: Double? = null,
+    val door: FurnitureDoor = FurnitureDoor.NONE,
 ) {
     private val turned: Boolean get() = rotation % 180 != 0
 
@@ -60,6 +63,39 @@ class PlacedItem(
     /** 현재 방향 기준 실제 크기(mm) */
     val widthMm: Double get() = if (turned) baseDepthMm else baseWidthMm
     val depthMm: Double get() = if (turned) baseWidthMm else baseDepthMm
+
+    internal fun doorSwings(): List<DoorSwing> {
+        if (door == FurnitureDoor.NONE) return emptyList()
+        val left = GridUnits.cellsToMm(col)
+        val top = GridUnits.cellsToMm(row)
+        val right = left + GridUnits.cellsToMm(cols)
+        val bottom = top + GridUnits.cellsToMm(rows)
+        val width = GridUnits.cellsToMm(baseCols)
+        val radius = if (door == FurnitureDoor.DOUBLE) width / 2 else width
+
+        // The front faces down at 0°. Track each hinge and its sweep through the same rotation.
+        val (leftHinge, rightHinge, leftQuadrant, rightQuadrant) = when (rotation) {
+            0 -> FrontDoorGeometry(PointMm(left, bottom), PointMm(right, bottom),
+                DoorSwingQuadrant.LOWER_RIGHT, DoorSwingQuadrant.LOWER_LEFT)
+            90 -> FrontDoorGeometry(PointMm(left, top), PointMm(left, bottom),
+                DoorSwingQuadrant.LOWER_LEFT, DoorSwingQuadrant.UPPER_LEFT)
+            180 -> FrontDoorGeometry(PointMm(right, top), PointMm(left, top),
+                DoorSwingQuadrant.UPPER_LEFT, DoorSwingQuadrant.UPPER_RIGHT)
+            else -> FrontDoorGeometry(PointMm(right, bottom), PointMm(right, top),
+                DoorSwingQuadrant.UPPER_RIGHT, DoorSwingQuadrant.LOWER_RIGHT)
+        }
+        return buildList {
+            if (door != FurnitureDoor.RIGHT) add(DoorSwing(id, leftHinge, radius, leftQuadrant))
+            if (door != FurnitureDoor.LEFT) add(DoorSwing(id, rightHinge, radius, rightQuadrant))
+        }
+    }
+
+    private data class FrontDoorGeometry(
+        val leftHinge: PointMm,
+        val rightHinge: PointMm,
+        val leftQuadrant: DoorSwingQuadrant,
+        val rightQuadrant: DoorSwingQuadrant,
+    )
 
     fun intersection(other: PlacedItem): CellRect? {
         val l = max(col, other.col)
@@ -96,12 +132,19 @@ data class CollisionReport(
     val doorOverlaps: Set<String> = emptySet(),
     val windowOverlaps: Set<String> = emptySet(),
     val outletObstructions: Set<String> = emptySet(),
+    val furnitureDoorOverlaps: Set<Pair<String, String>> = emptySet(),
+    val roomAndFurnitureDoorOverlaps: Set<String> = emptySet(),
 ) {
     val hasEnvironmentCollision: Boolean get() = doorOverlaps.isNotEmpty() || windowOverlaps.isNotEmpty()
     val isClear: Boolean get() = overlaps.isEmpty() && outOfBounds.isEmpty() &&
-        !hasEnvironmentCollision && outletObstructions.isEmpty()
+        !hasEnvironmentCollision && outletObstructions.isEmpty() && furnitureDoorOverlaps.isEmpty() &&
+        roomAndFurnitureDoorOverlaps.isEmpty()
 
-    fun involves(id: String): Boolean = hasHardConflict(id) || id in windowOverlaps
+    fun involves(id: String): Boolean = hasHardConflict(id) || id in windowOverlaps || hasFurnitureDoorConflict(id)
+
+    internal fun hasFurnitureDoorConflict(id: String): Boolean =
+        id in roomAndFurnitureDoorOverlaps ||
+            furnitureDoorOverlaps.any { (owner, obstruction) -> id == owner || id == obstruction }
 
     internal fun hasHardConflict(id: String): Boolean =
         id in outOfBounds || id in doorOverlaps ||
@@ -155,7 +198,26 @@ internal class GridCollisionChecker(private val fixtures: List<RoomFixture> = em
                 }
             }
         }
-        return CollisionReport(overlaps, outOfBounds, doorOverlaps, windowOverlaps, outletObstructions)
+        val footprints = furniture.map { it.footprint() }
+        val roomAndFurnitureDoorOverlaps = linkedSetOf<String>()
+        val furnitureDoorOverlaps = buildSet {
+            for ((ownerIndex, owner) in items.withIndex()) {
+                val swings = owner.doorSwings()
+                if (swings.isEmpty()) continue
+                if (doors.any { door -> swings.any { it.overlaps(door, roomSize) } }) {
+                    roomAndFurnitureDoorOverlaps += owner.id
+                }
+                for ((index, footprint) in footprints.withIndex()) {
+                    if (index != ownerIndex && swings.any { it.overlaps(footprint) }) {
+                        add(owner.id to items[index].id)
+                    }
+                }
+            }
+        }
+        return CollisionReport(
+            overlaps, outOfBounds, doorOverlaps, windowOverlaps, outletObstructions,
+            furnitureDoorOverlaps, roomAndFurnitureDoorOverlaps,
+        )
     }
 }
 
