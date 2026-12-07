@@ -153,6 +153,9 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                                     menu.add(R.string.pm_open_project).setOnMenuItemClickListener {
                                         state.open(item.id); true
                                     }
+                                    menu.add(R.string.pm_duplicate).setOnMenuItemClickListener {
+                                        state.duplicateProject(item.id); true
+                                    }
                                     if (item.owner) {
                                         menu.add(R.string.pm_project_edit).setOnMenuItemClickListener {
                                             nameDialog(R.string.pm_project_edit, item.name) { name, _ ->

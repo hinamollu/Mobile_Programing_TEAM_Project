@@ -104,6 +104,11 @@ class PmProjectState : ViewModel() {
         loadProjects()
     }
 
+    fun duplicateProject(id: String) = task {
+        Backend.call { duplicateProject(id) }
+        loadProjects()
+    }
+
     fun deleteProject(id: String) = task {
         Backend.call { deleteProject(id) }
         loadProjects()

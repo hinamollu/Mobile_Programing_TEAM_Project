@@ -34,6 +34,7 @@ interface ApiService {
     @POST("furniture") suspend fun createFurniture(@Body body: FurnitureRequest): Furniture
     @PATCH("furniture/{id}") suspend fun updateFurniture(@Path("id") id: String, @Body body: FurnitureRequest): Furniture
     @DELETE("furniture/{id}") suspend fun deleteFurniture(@Path("id") id: String)
+    @POST("furniture/{id}/duplicate") suspend fun duplicateFurniture(@Path("id") id: String): Furniture
 
     // 프로젝트
     @GET("projects") suspend fun projects(): List<ProjectSummary>
@@ -42,6 +43,7 @@ interface ApiService {
     @GET("projects/{id}/revision") suspend fun projectRevision(@Path("id") id: String): RevisionResponse
     @PATCH("projects/{id}") suspend fun renameProject(@Path("id") id: String, @Body body: NameRequest): Project
     @DELETE("projects/{id}") suspend fun deleteProject(@Path("id") id: String)
+    @POST("projects/{id}/duplicate") suspend fun duplicateProject(@Path("id") id: String): ProjectSnapshot
     @DELETE("projects/{id}/members/{userId}")
     suspend fun removeMember(@Path("id") projectId: String, @Path("userId") userId: String)
 

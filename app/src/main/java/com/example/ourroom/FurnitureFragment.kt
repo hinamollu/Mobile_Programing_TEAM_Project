@@ -53,6 +53,11 @@ class FurnitureFragment : Fragment(R.layout.fragment_furniture) {
             FurnitureAdapter(items, onEdit = { item ->
                 startActivity(Intent(requireContext(), FurnitureEditActivity::class.java)
                     .putExtra(FurnitureEditActivity.EXTRA_FURNITURE_ID, item.id))
+            }, onDuplicate = { item ->
+                launchApi {
+                    Backend.call { duplicateFurniture(item.id) }
+                    refreshFurniture()
+                }
             }, onDelete = { item ->
                 AlertDialog.Builder(requireContext())
                     .setTitle("가구를 삭제하시겠습니까?")
@@ -71,6 +76,7 @@ class FurnitureFragment : Fragment(R.layout.fragment_furniture) {
 private class FurnitureAdapter(
     private val furniture: List<Furniture>,
     private val onEdit: (Furniture) -> Unit,
+    private val onDuplicate: (Furniture) -> Unit,
     private val onDelete: (Furniture) -> Unit
 ) :
     RecyclerView.Adapter<FurnitureAdapter.Holder>() {
@@ -93,6 +99,7 @@ private class FurnitureAdapter(
         holder.itemView.findViewById<View>(R.id.btnMore).setOnClickListener { anchor ->
             PopupMenu(anchor.context, anchor).apply {
                 menu.add("가구 수정").setOnMenuItemClickListener { onEdit(item); true }
+                menu.add("가구 복제").setOnMenuItemClickListener { onDuplicate(item); true }
                 menu.add("가구 삭제").setOnMenuItemClickListener { onDelete(item); true }
                 show()
             }
