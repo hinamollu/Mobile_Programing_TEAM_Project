@@ -7,6 +7,7 @@ import com.mobileprograming.teamproject.data.Backend
 import com.mobileprograming.teamproject.data.CreatePlacementRequest
 import com.mobileprograming.teamproject.data.CreateProjectRequest
 import com.mobileprograming.teamproject.data.Furniture
+import com.mobileprograming.teamproject.data.Invite
 import com.mobileprograming.teamproject.data.NameRequest
 import com.mobileprograming.teamproject.data.ProjectRole
 import com.mobileprograming.teamproject.data.ProjectSnapshot
@@ -49,6 +50,9 @@ interface PmProjectNavigation {
  */
 class PmProjectState : ViewModel() {
     var projects = emptyList<PmProjectUiModel>()
+        private set
+    /** 아직 답하지 않은 프로젝트 초대. 목록 화면에서만 갱신한다. */
+    var invites = emptyList<Invite>()
         private set
     var projectsLoaded = false
         private set
@@ -111,6 +115,16 @@ class PmProjectState : ViewModel() {
 
     fun deleteProject(id: String) = task {
         Backend.call { deleteProject(id) }
+        loadProjects()
+    }
+
+    fun acceptInvite(projectId: String) = task {
+        Backend.call { acceptInvite(projectId) }
+        loadProjects()
+    }
+
+    fun declineInvite(projectId: String) = task {
+        Backend.call { declineInvite(projectId) }
         loadProjects()
     }
 
@@ -178,6 +192,7 @@ class PmProjectState : ViewModel() {
 
     private suspend fun loadProjects() {
         projects = Backend.call { projects() }.map { it.toUi() }
+        invites = Backend.call { invites() }
         projectsLoaded = true
     }
 

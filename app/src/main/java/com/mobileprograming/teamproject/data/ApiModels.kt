@@ -181,7 +181,7 @@ data class PlacementPatch(val x: Int, val y: Int, val rotation: Int)
 @Serializable
 data class RevisionResponse(val revision: Int)
 
-// ---- 친구 · 초대 (UI는 추후 구현) ----
+// ---- 친구 · 초대 ----
 
 @Serializable
 data class FriendsResponse(

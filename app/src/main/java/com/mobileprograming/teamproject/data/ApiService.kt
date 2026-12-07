@@ -59,7 +59,7 @@ interface ApiService {
     @PATCH("placements/{id}") suspend fun movePlacement(@Path("id") id: String, @Body body: PlacementPatch): Placement
     @DELETE("placements/{id}") suspend fun deletePlacement(@Path("id") id: String)
 
-    // 친구 · 초대 (UI 미구현)
+    // 친구 · 초대
     @GET("friends") suspend fun friends(): FriendsResponse
     @POST("friends/requests") suspend fun requestFriend(@Body body: FriendRequest): FriendResult
     @POST("friends/requests/{userId}/accept") suspend fun acceptFriend(@Path("userId") userId: String): FriendResult

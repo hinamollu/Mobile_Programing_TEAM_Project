@@ -24,8 +24,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mobileprograming.teamproject.R
+import com.mobileprograming.teamproject.data.ApiException
 import com.mobileprograming.teamproject.data.Backend
+import com.mobileprograming.teamproject.data.InviteRequest
 import com.mobileprograming.teamproject.data.Room
+import com.mobileprograming.teamproject.data.User
 import com.mobileprograming.teamproject.data.handleApiError
 import com.mobileprograming.teamproject.data.launchApi
 import com.mobileprograming.teamproject.ui.bindEmptyState
@@ -48,7 +51,8 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         val onSecondary: () -> Unit = {},
         val onTertiary: (View) -> Unit = {},
         val onDelete: (() -> Unit)? = null,
-        val kind: String? = null
+        val kind: String? = null,
+        val layout: Int? = null
     )
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -139,6 +143,18 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                 }
             }
             else -> {
+                if (state.invites.isNotEmpty()) {
+                    content += Row(getString(R.string.pm_invites))
+                    content += state.invites.map { invite ->
+                        Row(invite.projectName,
+                            invite.invitedBy?.let { getString(R.string.pm_invited_by, it.displayName) }.orEmpty(),
+                            primary = getString(R.string.pm_invite_accept),
+                            secondary = getString(R.string.pm_invite_decline),
+                            onPrimary = { state.acceptInvite(invite.projectId) },
+                            onSecondary = { state.declineInvite(invite.projectId) },
+                            layout = R.layout.pm_item_invite)
+                    }
+                }
                 if (state.projects.isNotEmpty()) listOf(false, true).forEach { shared ->
                     content += Row(getString(if (shared) R.string.pm_shared else R.string.pm_personal))
                     val projects = state.projects.filter { it.shared == shared }
@@ -157,6 +173,9 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                                         state.duplicateProject(item.id); true
                                     }
                                     if (item.owner) {
+                                        menu.add(R.string.pm_invite).setOnMenuItemClickListener {
+                                            inviteFriend(item.id); true
+                                        }
                                         menu.add(R.string.pm_project_edit).setOnMenuItemClickListener {
                                             nameDialog(R.string.pm_project_edit, item.name) { name, _ ->
                                                 state.renameProject(item.id, name)
@@ -178,7 +197,7 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                 add.setOnClickListener { createProject() }
             }
         }
-        val noProjects = project == null && state.projects.isEmpty()
+        val noProjects = project == null && state.projects.isEmpty() && state.invites.isEmpty()
         root.findViewById<View>(R.id.pm_empty_state).isVisible = noProjects && state.projectsLoaded
         add.isVisible = !noProjects
         if (content.isEmpty() && !noProjects) content += Row(getString(R.string.pm_empty))
@@ -245,6 +264,45 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         }
     }
 
+    /** 친구 중 한 명을 골라 프로젝트에 초대한다. 친구가 없으면 마이페이지로 안내한다. */
+    private fun inviteFriend(projectId: String) {
+        launchApi {
+            val friends = Backend.call { friends() }.friends
+            if (friends.isEmpty()) {
+                track(AlertDialog.Builder(requireContext()).setTitle(R.string.pm_invite_no_friends_title)
+                    .setMessage(R.string.pm_invite_no_friends)
+                    .setPositiveButton(R.string.pm_invite_ok, null).create())
+                return@launchApi
+            }
+            var chosen = 0
+            track(AlertDialog.Builder(requireContext()).setTitle(R.string.pm_invite_title)
+                .setSingleChoiceItems(friends.map { "${it.displayName} · ${it.email}" }.toTypedArray(), chosen) { _, index ->
+                    chosen = index
+                }
+                .setNegativeButton(R.string.pm_cancel, null)
+                .setPositiveButton(R.string.pm_invite_send) { _, _ -> sendInvite(projectId, friends[chosen]) }
+                .create())
+        }
+    }
+
+    private fun sendInvite(projectId: String, friend: User) {
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val message = try {
+                Backend.call { invite(projectId, InviteRequest(friend.id)) }
+                state.refresh()
+                getString(R.string.pm_invite_sent, friend.displayName)
+            } catch (e: ApiException) {
+                when (e.status) {
+                    403 -> getString(R.string.pm_invite_not_friend)
+                    409 -> getString(R.string.pm_invite_exists)
+                    else -> { context.handleApiError(e); return@launch }
+                }
+            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     /** 내 가구 목록에서 골라 배치안에 추가한다. 이미 놓인 가구는 목록에서 뺀다. */
     private fun selectFurniture() {
         val plan = state.plan() ?: return
@@ -272,6 +330,7 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         override fun getItemViewType(position: Int): Int {
             val row = items[position]
             return when {
+                row.layout != null -> row.layout
                 row.secondary != null -> R.layout.pm_item_card
                 row.tertiary != null -> R.layout.pm_item_project
                 row.primary != null -> R.layout.pm_item_furniture
