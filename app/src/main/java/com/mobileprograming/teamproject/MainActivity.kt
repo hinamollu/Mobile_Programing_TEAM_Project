@@ -1,7 +1,7 @@
 package com.mobileprograming.teamproject
 
+import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -12,6 +12,7 @@ import com.example.ourroom.FurnitureFragment
 import com.example.ourroom.RoomFragment
 import com.example.ourroom.applyProjectButtonColor
 import com.mobileprograming.teamproject.data.Backend
+import com.mobileprograming.teamproject.data.launchApi
 import com.mobileprograming.teamproject.data.openLogin
 import com.mobileprograming.teamproject.databinding.ActivityMainBinding
 import com.mobileprograming.teamproject.feature.mypage.MyPageFragment
@@ -20,6 +21,7 @@ import com.mobileprograming.teamproject.feature.project.PmProjectNavigation
 import com.mobileprograming.teamproject.feature.project.PmWorkspaceDestinations
 import com.mobileprograming.teamproject.feature.project.PmWorkspaceFragment
 import com.mobileprograming.teamproject.feature.project.PmWorkspaceTab
+import com.mobileprograming.teamproject.feature.project.shareText
 
 class MainActivity : AppCompatActivity(), PmWorkspaceDestinations, PmProjectNavigation {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,8 +71,16 @@ class MainActivity : AppCompatActivity(), PmWorkspaceDestinations, PmProjectNavi
         startActivity(PlacementActivity.createIntent(this, projectId, planId))
     }
 
+    /** 프로젝트 요약을 텍스트로 만들어 시스템 공유 시트로 보낸다. */
     override fun onPmShareProject(projectId: String) {
-        Toast.makeText(this, R.string.pm_unavailable, Toast.LENGTH_SHORT).show()
+        launchApi {
+            val snapshot = Backend.call { project(projectId) }
+            val send = Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, snapshot.project.name)
+                .putExtra(Intent.EXTRA_TEXT, snapshot.shareText())
+            startActivity(Intent.createChooser(send, getString(R.string.pm_share)))
+        }
     }
 
     private companion object {
