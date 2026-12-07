@@ -58,6 +58,9 @@
     <string name="furniture_form_size_note">위에서 내려다본 가로·세로와 바닥부터의 높이를 미터로 입력해 주세요.</string>
     <string name="furniture_form_create">가구 추가하기</string>
     <string name="form_save">저장하기</string>
+    <string name="first_run_title">이렇게 시작해 보세요</string>
+    <string name="first_run_message">1. 방 탭에서 내 방의 크기와 문·창문을 등록해요.\n2. 가구 탭에서 가구 크기를 등록해요.\n3. 배치 탭에서 프로젝트를 만들고 가구를 놓아 봐요.\n\n마이페이지에서 친구를 추가하면 프로젝트에 초대해 함께 꾸밀 수 있어요.</string>
+    <string name="first_run_start">시작하기</string>
     <string name="friends_title">친구</string>
     <string name="friends_add">친구 추가</string>
     <string name="friends_add_title">친구 추가</string>
