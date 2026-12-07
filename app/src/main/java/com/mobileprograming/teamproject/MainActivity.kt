@@ -8,7 +8,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.ourroom.FurnitureFragment
 import com.example.ourroom.RoomFragment
+import com.mobileprograming.teamproject.data.Backend
+import com.mobileprograming.teamproject.data.openLogin
 import com.mobileprograming.teamproject.databinding.ActivityMainBinding
+import com.mobileprograming.teamproject.feature.mypage.MyPageFragment
 import com.mobileprograming.teamproject.feature.placement.PlacementActivity
 import com.mobileprograming.teamproject.feature.project.PmFurnitureUiModel
 import com.mobileprograming.teamproject.feature.project.PmProjectNavigation
@@ -19,6 +22,11 @@ import com.mobileprograming.teamproject.feature.project.PmWorkspaceTab
 class MainActivity : AppCompatActivity(), PmWorkspaceDestinations, PmProjectNavigation {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!Backend.session.isLoggedIn) {
+            openLogin()
+            finish()
+            return
+        }
         enableEdgeToEdge()
         val binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -37,7 +45,8 @@ class MainActivity : AppCompatActivity(), PmWorkspaceDestinations, PmProjectNavi
     override fun createPmTab(tab: PmWorkspaceTab) = when (tab) {
         PmWorkspaceTab.ROOM -> RoomFragment()
         PmWorkspaceTab.FURNITURE -> FurnitureFragment()
-        PmWorkspaceTab.PROJECTS, PmWorkspaceTab.MY_PAGE -> null
+        PmWorkspaceTab.MY_PAGE -> MyPageFragment()
+        PmWorkspaceTab.PROJECTS -> null
     }
 
     override fun onPmPlaceFurniture(

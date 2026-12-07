@@ -2,10 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
+        android:name=".TeamProjectApp"
         android:allowBackup="false"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TeamProject">
+        android:theme="@style/Theme.TeamProject"
+        android:usesCleartextTraffic="${usesCleartextTraffic}">
+        <activity android:name=".feature.auth.LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name="com.example.ourroom.RoomEditActivity" android:exported="false" />
         <activity android:name="com.example.ourroom.FurnitureEditActivity" android:exported="false" />
         <activity android:name=".feature.placement.PlacementActivity" android:exported="false" />
