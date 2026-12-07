@@ -14,13 +14,17 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.example.ourroom.applyEditorInsets
+import com.example.ourroom.applyProjectButtonColor
 import com.mobileprograming.teamproject.R
 import com.mobileprograming.teamproject.data.ApiException
 import com.mobileprograming.teamproject.data.Backend
+import com.mobileprograming.teamproject.data.Furniture
 import com.mobileprograming.teamproject.data.Layout
 import com.mobileprograming.teamproject.data.Room
 import com.mobileprograming.teamproject.data.handleApiError
@@ -53,6 +57,7 @@ class PlacementActivity : AppCompatActivity() {
     private lateinit var rotateButton: Button
     private lateinit var environmentModeButton: Button
     private lateinit var environmentMenu: ImageButton
+    private lateinit var addFurnitureButton: View
     private var roomId: String? = null
     private var gridRoom = gridRoomOf(null)
     private var roomSize = gridRoom.sizeMm()
@@ -66,6 +71,7 @@ class PlacementActivity : AppCompatActivity() {
     private var syncedFixtures = mutableMapOf<String, RoomFixture>()
     private var syncJob: Job? = null
     private var revision = -1
+    private var placedFurnitureIds = emptySet<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,6 +107,8 @@ class PlacementActivity : AppCompatActivity() {
             updateEnvironment()
         }
         environmentMenu.setOnClickListener { showEnvironmentMenu(environmentMenu) }
+        addFurnitureButton = findViewById(R.id.placementAddFurniture)
+        addFurnitureButton.setOnClickListener { if (loaded) pickFurniture() }
         placementView.onFixtureSelected = {
             selectedFixtureId = it
             updateEnvironment()
@@ -174,6 +182,7 @@ class PlacementActivity : AppCompatActivity() {
         environmentMenu.isEnabled = roomId != null
         if (roomId == null) editingEnvironment = false
 
+        placedFurnitureIds = layout.placements.mapNotNull { it.furnitureId }.toSet()
         loaded = false
         placementView.setRoom(gridRoom)
         placementView.setItems(layout.placements.map { it.toPlacedItem() })
@@ -278,6 +287,47 @@ class PlacementActivity : AppCompatActivity() {
         scheduleSync()
     }
 
+    /** 내 가구 중 이 배치안에 아직 없는 것을 골라 빈자리에 놓는다. */
+    private fun pickFurniture() {
+        launchApi {
+            val available = Backend.call { furniture() }.filterNot { it.id in placedFurnitureIds }
+            if (available.isEmpty()) {
+                Toast.makeText(this@PlacementActivity, R.string.pm_catalog_empty, Toast.LENGTH_SHORT).show()
+                return@launchApi
+            }
+            val checked = BooleanArray(available.size)
+            AlertDialog.Builder(this@PlacementActivity)
+                .setTitle(R.string.pm_catalog)
+                .setMultiChoiceItems(available.map { "${it.name} · ${it.type}" }.toTypedArray(), checked) { _, index, value ->
+                    checked[index] = value
+                }
+                .setNegativeButton(R.string.pm_cancel, null)
+                .setPositiveButton(R.string.pm_save) { _, _ ->
+                    val selected = available.filterIndexed { index, _ -> checked[index] }
+                    if (selected.isNotEmpty()) addFurniture(selected)
+                }
+                .show()
+                .applyProjectButtonColor()
+        }
+    }
+
+    private fun addFurniture(items: List<Furniture>) {
+        // 옮기던 위치를 먼저 저장해야 빈자리 계산과 다시 불러온 화면이 그 위치를 반영한다.
+        syncJob?.cancel()
+        flush()
+        launchApi {
+            try {
+                syncLock.withLock {
+                    val snapshot = Backend.call { project(projectId) }
+                    val layout = snapshot.layouts.find { it.id == layoutId }
+                    if (layout != null) placeNewFurniture(snapshot.room, layout, items)
+                }
+            } finally {
+                load(initial = true)
+            }
+        }
+    }
+
     private fun showEnvironmentMenu(anchor: View) {
         val menu = PopupMenu(this, anchor)
         menu.menu.addNewFixtureItems(roomSize, ::editFixture)
@@ -323,6 +373,7 @@ class PlacementActivity : AppCompatActivity() {
         }
 
         environmentModeButton.text = if (editingEnvironment) "환경 설정 완료" else "⚙ 방 환경 설정"
+        addFurnitureButton.isVisible = !editingEnvironment
         if (editingEnvironment) {
             val fixture = fixtures.find { it.id == selectedFixtureId }
             rotateButton.isEnabled = true
@@ -353,7 +404,7 @@ class PlacementActivity : AppCompatActivity() {
             infoDetail.text = if (hasItems) {
                 "끌어서 옮기고, 회전 버튼으로 90°씩 돌릴 수 있어요."
             } else {
-                "프로젝트 화면의 배치안에서 가구를 먼저 선택해 주세요."
+                "위의 '가구 추가'로 내 가구를 놓아 보세요."
             }
         } else {
             infoTitle.text = item.name

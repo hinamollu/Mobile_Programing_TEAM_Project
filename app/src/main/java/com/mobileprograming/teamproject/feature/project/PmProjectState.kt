@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mobileprograming.teamproject.data.ApiException
 import com.mobileprograming.teamproject.data.Backend
-import com.mobileprograming.teamproject.data.CreatePlacementRequest
 import com.mobileprograming.teamproject.data.CreateProjectRequest
 import com.mobileprograming.teamproject.data.Furniture
 import com.mobileprograming.teamproject.data.Invite
@@ -12,10 +11,7 @@ import com.mobileprograming.teamproject.data.NameRequest
 import com.mobileprograming.teamproject.data.ProjectRole
 import com.mobileprograming.teamproject.data.ProjectSnapshot
 import com.mobileprograming.teamproject.data.ProjectSummary
-import com.mobileprograming.teamproject.feature.placement.arrangeNewItems
-import com.mobileprograming.teamproject.feature.placement.gridRoomOf
-import com.mobileprograming.teamproject.feature.placement.toPatch
-import com.mobileprograming.teamproject.feature.placement.toPlacedItem
+import com.mobileprograming.teamproject.feature.placement.placeNewFurniture
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -25,7 +21,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 /** 배치안에 놓인 가구 하나. id는 서버 placement id, furnitureId는 원본 가구 (삭제됐으면 null). */
 data class PmFurnitureUiModel(val id: String, val furnitureId: String?, val name: String, val category: String)
@@ -169,22 +164,11 @@ class PmProjectState : ViewModel() {
 
     // ---- 배치안의 가구 ----
 
-    /** 가구를 배치안에 추가한다. 기존 가구와 겹치지 않는 빈자리에 놓는다. */
     fun addFurniture(items: List<Furniture>) = task {
         val current = snapshot ?: return@task
         val layout = current.layouts.find { it.id == planId } ?: return@task
-        val added = items.map { it to it.toPlacedItem(UUID.randomUUID().toString()) }
-        val poses = arrangeNewItems(gridRoomOf(current.room), layout.placements, added.map { it.second })
         try {
-            for ((furniture, item) in added) {
-                val patch = poses.getValue(item.id).toPatch()
-                Backend.call {
-                    createPlacement(
-                        layout.id,
-                        CreatePlacementRequest(item.id, furniture.id, patch.x, patch.y, patch.rotation),
-                    )
-                }
-            }
+            placeNewFurniture(current.room, layout, items)
         } finally {
             loadSnapshot()
         }
