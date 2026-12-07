@@ -6,12 +6,6 @@ plugins {
     id("org.jetbrains.kotlin.kapt")
 }
 
-// Register this application in the team's real Firebase project, then add
-// app/google-services.json locally. Credentials are never fabricated.
-if (file("google-services.json").isFile) {
-    apply(plugin = "com.google.gms.google-services")
-}
-
 android {
     namespace = "com.mobileprograming.teamproject"
     compileSdk = 36
@@ -56,8 +50,4 @@ dependencies {
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")
     kapt("androidx.room:room-compiler:2.8.4")
-
-    implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-firestore")
 }
