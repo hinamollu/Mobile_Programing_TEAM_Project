@@ -85,11 +85,16 @@ class PlacementView @JvmOverloads constructor(
         recheck()
     }
 
+    /** 사용자가 가구나 문·창문을 끌고 있는 중. */
+    val isDragging: Boolean get() = dragging != null || draggingFixture != null
+
+    /** 같은 id의 가구가 남아 있으면 선택을 유지한다 (다른 멤버의 변경을 다시 불러올 때). */
     fun setItems(newItems: List<PlacedItem>) {
+        val selectedId = selected?.id
         items.clear()
         items.addAll(newItems)
         items.forEach { it.clampInto(room) }
-        selected = null
+        selected = items.find { it.id == selectedId }
         dragging = null
         recheck()
     }

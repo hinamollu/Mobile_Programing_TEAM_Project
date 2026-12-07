@@ -188,6 +188,19 @@ class PmProjectState : ViewModel() {
         loadSnapshot()
     }
 
+    /** 열린 프로젝트를 다른 멤버가 바꿨으면 스냅샷을 다시 불러온다. 오류는 알리지 않는다. */
+    suspend fun pollRevision() {
+        val id = projectId ?: return
+        val known = snapshot?.project?.revision ?: return
+        try {
+            val latest = Backend.call { projectRevision(id) }.revision
+            if (latest <= known || projectId != id) return
+            loadSnapshot()
+            notifyChanged()
+        } catch (_: ApiException) {
+        }
+    }
+
     // ---- 내부 ----
 
     private suspend fun loadProjects() {

@@ -16,7 +16,9 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.ourroom.applyEditorInsets
 import com.mobileprograming.teamproject.R
 import com.mobileprograming.teamproject.data.ApiException
@@ -65,6 +67,7 @@ class PlacementActivity : AppCompatActivity() {
     private var syncedPoses = mutableMapOf<String, Pose>()
     private var syncedFixtures = mutableMapOf<String, RoomFixture>()
     private var syncJob: Job? = null
+    private var revision = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,21 +118,46 @@ class PlacementActivity : AppCompatActivity() {
         environmentModeButton.isEnabled = false
         environmentMenu.isEnabled = false
         render()
-        load()
-    }
-
-    private fun load() {
-        launchApi {
-            val snapshot = syncLock.withLock { Backend.call { project(projectId) } }
-            val layout = snapshot.layouts.find { it.id == layoutId }
-            if (layout == null) {
-                Toast.makeText(this@PlacementActivity, "배치안을 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
-                finish()
-                return@launchApi
+        launchApi { load(initial = true) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    delay(POLL_INTERVAL_MS)
+                    pollRevision()
+                }
             }
-            show(snapshot.room, layout)
         }
     }
+
+    private suspend fun load(initial: Boolean) {
+        // 기다리던 저장이 끝난 뒤에 불러오므로 내 변경이 먼저 서버에 반영된다.
+        val snapshot = syncLock.withLock { Backend.call { project(projectId) } }
+        val layout = snapshot.layouts.find { it.id == layoutId }
+        if (layout == null) {
+            Toast.makeText(this, "배치안을 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        if (!initial && hasLocalChanges()) return
+        revision = snapshot.project.revision
+        show(snapshot.room, layout)
+    }
+
+    /** 다른 멤버가 프로젝트를 바꿨으면 다시 불러온다. 내가 조작 중이면 다음 확인으로 미룬다. */
+    private suspend fun pollRevision() {
+        if (!loaded || hasLocalChanges()) return
+        try {
+            val latest = Backend.call { projectRevision(projectId) }.revision
+            if (latest > revision) load(initial = false)
+        } catch (_: ApiException) {
+            // 백그라운드 확인이므로 오류는 알리지 않고 다음 주기에 다시 시도한다.
+        }
+    }
+
+    private fun hasLocalChanges(): Boolean =
+        syncJob?.isActive == true || placementView.isDragging ||
+            placementView.itemsSnapshot().any { syncedPoses[it.id] != it.pose() } ||
+            fixtures.associateBy { it.id } != syncedFixtures
 
     private fun show(room: Room?, layout: Layout) {
         roomId = room?.id
@@ -386,6 +414,7 @@ class PlacementActivity : AppCompatActivity() {
         private const val EXTRA_PROJECT_ID = "project_id"
         private const val EXTRA_LAYOUT_ID = "layout_id"
         private const val SYNC_DELAY_MS = 600L
+        private const val POLL_INTERVAL_MS = 5_000L
 
         fun createIntent(context: Context, projectId: String, layoutId: String): Intent =
             Intent(context, PlacementActivity::class.java)
