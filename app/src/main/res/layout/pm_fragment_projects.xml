@@ -7,5 +7,6 @@
 </LinearLayout>
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
 <androidx.recyclerview.widget.RecyclerView android:id="@+id/pm_list" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:paddingBottom="88dp" android:clipToPadding="false"/>
+<include android:id="@+id/pm_empty_state" layout="@layout/view_empty_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:layout_marginBottom="48dp" android:visibility="gone"/>
 <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/pm_add" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end" android:layout_margin="20dp" android:src="@drawable/pm_plus" app:tint="#FFFFFF" app:backgroundTint="@color/pm_teal" app:fabSize="normal" app:shapeAppearanceOverlay="@style/pm_RoundFab"/>
 </FrameLayout></LinearLayout>

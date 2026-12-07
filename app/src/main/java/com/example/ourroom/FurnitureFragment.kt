@@ -9,6 +9,7 @@ import android.widget.TextView
 import android.widget.ImageView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -17,14 +18,20 @@ import com.mobileprograming.teamproject.data.Backend
 import com.mobileprograming.teamproject.data.Furniture
 import com.mobileprograming.teamproject.data.formatMeters
 import com.mobileprograming.teamproject.data.launchApi
+import com.mobileprograming.teamproject.ui.bindEmptyState
 
 class FurnitureFragment : Fragment(R.layout.fragment_furniture) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         view.findViewById<RecyclerView>(R.id.recyclerViewFurniture).layoutManager =
             LinearLayoutManager(requireContext())
-        view.findViewById<View>(R.id.fabAddFurniture).setOnClickListener {
-            startActivity(Intent(requireContext(), FurnitureEditActivity::class.java))
-        }
+        view.findViewById<View>(R.id.fabAddFurniture).setOnClickListener { openFurnitureEditor() }
+        view.findViewById<View>(R.id.furnitureEmpty).bindEmptyState(
+            R.drawable.pm_furniture, R.string.empty_furniture_title, R.string.empty_furniture_message,
+            R.string.empty_furniture_action, ::openFurnitureEditor)
+    }
+
+    private fun openFurnitureEditor() {
+        startActivity(Intent(requireContext(), FurnitureEditActivity::class.java))
     }
 
     override fun onResume() {
@@ -40,6 +47,8 @@ class FurnitureFragment : Fragment(R.layout.fragment_furniture) {
     }
 
     private fun showFurniture(items: List<Furniture>) {
+        requireView().findViewById<View>(R.id.furnitureEmpty).isVisible = items.isEmpty()
+        requireView().findViewById<View>(R.id.fabAddFurniture).isVisible = items.isNotEmpty()
         requireView().findViewById<RecyclerView>(R.id.recyclerViewFurniture).adapter =
             FurnitureAdapter(items, onEdit = { item ->
                 startActivity(Intent(requireContext(), FurnitureEditActivity::class.java)

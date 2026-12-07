@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -27,6 +28,7 @@ import com.mobileprograming.teamproject.data.Backend
 import com.mobileprograming.teamproject.data.Room
 import com.mobileprograming.teamproject.data.handleApiError
 import com.mobileprograming.teamproject.data.launchApi
+import com.mobileprograming.teamproject.ui.bindEmptyState
 import kotlinx.coroutines.launch
 
 /** Entry point. 목록 → 프로젝트 → 배치안 화면을 한 Fragment 안에서 전환한다. 데이터는 서버에서 온다. */
@@ -62,6 +64,9 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         view.findViewById<View>(R.id.pm_share).setOnClickListener {
             state.project()?.let { project -> external { onPmShareProject(project.id) } }
         }
+        view.findViewById<View>(R.id.pm_empty_state).bindEmptyState(
+            R.drawable.pm_grid, R.string.empty_project_title, R.string.empty_project_message,
+            R.string.empty_project_action, ::createProject)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { state.changes.collect { render() } }
@@ -134,7 +139,7 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                 }
             }
             else -> {
-                listOf(false, true).forEach { shared ->
+                if (state.projects.isNotEmpty()) listOf(false, true).forEach { shared ->
                     content += Row(getString(if (shared) R.string.pm_shared else R.string.pm_personal))
                     val projects = state.projects.filter { it.shared == shared }
                     if (projects.isEmpty()) content += Row(getString(R.string.pm_empty))
@@ -170,7 +175,10 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                 add.setOnClickListener { createProject() }
             }
         }
-        if (content.isEmpty()) content += Row(getString(R.string.pm_empty))
+        val noProjects = project == null && state.projects.isEmpty()
+        root.findViewById<View>(R.id.pm_empty_state).isVisible = noProjects && state.projectsLoaded
+        add.isVisible = !noProjects
+        if (content.isEmpty() && !noProjects) content += Row(getString(R.string.pm_empty))
         rows?.adapter = Cards(content)
     }
 

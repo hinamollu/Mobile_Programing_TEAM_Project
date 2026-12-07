@@ -50,6 +50,8 @@ interface PmProjectNavigation {
 class PmProjectState : ViewModel() {
     var projects = emptyList<PmProjectUiModel>()
         private set
+    var projectsLoaded = false
+        private set
     var projectId: String? = null
         private set
     var planId: String? = null
@@ -171,6 +173,7 @@ class PmProjectState : ViewModel() {
 
     private suspend fun loadProjects() {
         projects = Backend.call { projects() }.map { it.toUi() }
+        projectsLoaded = true
     }
 
     private suspend fun loadSnapshot() {

@@ -2,6 +2,15 @@
     <string name="app_name">Our room</string>
     <string name="header_room">방</string>
     <string name="header_furniture">가구 관리</string>
+    <string name="empty_room_title">아직 등록한 방이 없어요</string>
+    <string name="empty_room_message">방 크기와 문, 창문 위치를 입력하면 가구를 배치할 수 있어요.</string>
+    <string name="empty_room_action">방 추가하기</string>
+    <string name="empty_furniture_title">아직 등록한 가구가 없어요</string>
+    <string name="empty_furniture_message">가구 크기를 등록해 두면 여러 배치안에서 쓸 수 있어요.</string>
+    <string name="empty_furniture_action">가구 추가하기</string>
+    <string name="empty_project_title">첫 배치 프로젝트를 만들어 보세요</string>
+    <string name="empty_project_message">방 하나를 골라 여러 배치안을 비교할 수 있어요.</string>
+    <string name="empty_project_action">프로젝트 만들기</string>
     <string name="auth_brand_tagline">함께 꾸미는 우리 집</string>
     <string name="auth_brand_name">아워룸</string>
     <string name="auth_login">로그인</string>

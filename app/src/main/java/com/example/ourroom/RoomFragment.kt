@@ -8,6 +8,7 @@ import android.widget.ImageButton
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -16,6 +17,7 @@ import com.mobileprograming.teamproject.data.Backend
 import com.mobileprograming.teamproject.data.Room
 import com.mobileprograming.teamproject.data.formatMeters
 import com.mobileprograming.teamproject.data.launchApi
+import com.mobileprograming.teamproject.ui.bindEmptyState
 
 class RoomFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -26,12 +28,16 @@ class RoomFragment : Fragment() {
 
         // 3. 플로팅 버튼(방 추가) 누르면 방 만들기 화면으로 이동
         val fab = view.findViewById<FloatingActionButton>(R.id.fabAddRoom)
-        fab.setOnClickListener {
-            val intent = Intent(requireContext(), RoomEditActivity::class.java)
-            startActivity(intent)
-        }
+        fab.setOnClickListener { openRoomEditor() }
+        view.findViewById<View>(R.id.roomEmpty).bindEmptyState(
+            R.drawable.pm_home, R.string.empty_room_title, R.string.empty_room_message,
+            R.string.empty_room_action, ::openRoomEditor)
 
         return view
+    }
+
+    private fun openRoomEditor() {
+        startActivity(Intent(requireContext(), RoomEditActivity::class.java))
     }
 
     override fun onResume() {
@@ -47,6 +53,8 @@ class RoomFragment : Fragment() {
     }
 
     private fun showRooms(rooms: List<Room>) {
+        requireView().findViewById<View>(R.id.roomEmpty).isVisible = rooms.isEmpty()
+        requireView().findViewById<View>(R.id.fabAddRoom).isVisible = rooms.isNotEmpty()
         requireView().findViewById<RecyclerView>(R.id.recyclerViewRooms).adapter =
             RoomAdapter(rooms, onEdit = { room ->
                 startActivity(Intent(requireContext(), RoomEditActivity::class.java)
