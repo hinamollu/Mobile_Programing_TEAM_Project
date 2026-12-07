@@ -5,10 +5,14 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.mobileprograming.teamproject.feature.auth.LoginActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import kotlin.math.roundToInt
@@ -57,6 +61,19 @@ fun AppCompatActivity.launchApi(block: suspend CoroutineScope.() -> Unit): Job =
         block()
     } catch (e: ApiException) {
         handleApiError(e)
+    }
+}
+
+/** 공유 프로젝트의 revision을 확인하는 간격. */
+const val REVISION_POLL_MS = 5_000L
+
+/** 화면이 STARTED인 동안 [REVISION_POLL_MS]마다 [poll]을 실행한다. */
+fun LifecycleOwner.pollWhileStarted(poll: suspend () -> Unit): Job = lifecycleScope.launch {
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        while (true) {
+            delay(REVISION_POLL_MS)
+            poll()
+        }
     }
 }
 

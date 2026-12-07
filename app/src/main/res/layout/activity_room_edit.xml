@@ -63,33 +63,8 @@
                     android:visibility="gone"
                     app:chipSpacingHorizontal="8dp">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/room_preset_studio"
-                        style="@style/Form.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/room_preset_studio" />
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/room_preset_small"
-                        style="@style/Form.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/room_preset_small" />
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/room_preset_master"
-                        style="@style/Form.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/room_preset_master" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/room_preset_living"
-                        style="@style/Form.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/room_preset_living" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <LinearLayout

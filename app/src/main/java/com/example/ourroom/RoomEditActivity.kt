@@ -7,7 +7,6 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.IdRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
@@ -19,8 +18,9 @@ import com.mobileprograming.teamproject.data.RoomRequest
 import com.mobileprograming.teamproject.data.formatMeters
 import com.mobileprograming.teamproject.data.launchApi
 import com.mobileprograming.teamproject.data.parseMetersToMm
-import com.mobileprograming.teamproject.feature.placement.FixtureType
 import com.mobileprograming.teamproject.feature.placement.RoomFixture
+import com.mobileprograming.teamproject.feature.placement.SizeMm
+import com.mobileprograming.teamproject.feature.placement.addNewFixtureItems
 import com.mobileprograming.teamproject.feature.placement.gridRoomOf
 import com.mobileprograming.teamproject.feature.placement.showRoomFixtureEditor
 import com.mobileprograming.teamproject.feature.placement.sizeMm
@@ -46,13 +46,16 @@ class RoomEditActivity : AppCompatActivity() {
         save.setText(if (roomId == null) R.string.room_form_create else R.string.form_save)
 
         if (roomId == null) {
-            findViewById<View>(R.id.roomPresetChips).isVisible = true
+            val chips = findViewById<ViewGroup>(R.id.roomPresetChips).apply { isVisible = true }
             for (preset in ROOM_PRESETS) {
-                findViewById<View>(preset.chipId).setOnClickListener {
+                val chip = layoutInflater.inflate(R.layout.item_room_preset_chip, chips, false) as TextView
+                chip.text = "${preset.name} ${formatMeters(preset.width)} × ${formatMeters(preset.length)}m"
+                chip.setOnClickListener {
                     if (name.text.isBlank()) name.setText(preset.name)
                     width.setText(formatMeters(preset.width))
                     length.setText(formatMeters(preset.length))
                 }
+                chips.addView(chip)
             }
         }
 
@@ -106,25 +109,20 @@ class RoomEditActivity : AppCompatActivity() {
             row.findViewById<TextView>(R.id.openingTitle).text = fixture.type.label
             row.findViewById<TextView>(R.id.openingDetail).text =
                 getString(R.string.room_opening_detail, fixture.wall.label, fixture.width)
-            row.setOnClickListener { editOpening(room, fixture, existing = true) }
+            row.setOnClickListener { editOpening(room, roomSize, fixture, existing = true) }
             list.addView(row)
         }
         findViewById<View>(R.id.roomOpeningEmpty).isVisible = fixtures.isEmpty()
         findViewById<View>(R.id.roomOpeningAdd).setOnClickListener { anchor ->
             PopupMenu(this, anchor).apply {
-                for (type in FixtureType.entries) {
-                    menu.add("${type.label} 추가").setOnMenuItemClickListener {
-                        editOpening(room, RoomFixture.centeredOnWall(type, roomSize), existing = false)
-                        true
-                    }
-                }
+                menu.addNewFixtureItems(roomSize) { editOpening(room, roomSize, it, existing = false) }
             }.show()
         }
     }
 
-    private fun editOpening(room: Room, fixture: RoomFixture, existing: Boolean) {
+    private fun editOpening(room: Room, roomSize: SizeMm, fixture: RoomFixture, existing: Boolean) {
         showRoomFixtureEditor(
-            fixture, gridRoomOf(room).sizeMm(), existing,
+            fixture, roomSize, existing,
             onSave = { saved ->
                 changeOpenings(room.id) {
                     if (existing) updateOpening(saved.id, saved.toOpeningRequest(includeId = false))
@@ -142,16 +140,16 @@ class RoomEditActivity : AppCompatActivity() {
         }
     }
 
-    private class RoomPreset(@IdRes val chipId: Int, val name: String, val width: Int, val length: Int)
+    private class RoomPreset(val name: String, val width: Int, val length: Int)
 
     companion object {
         const val EXTRA_ROOM_ID = "room_id"
 
         private val ROOM_PRESETS = listOf(
-            RoomPreset(R.id.room_preset_studio, "원룸", 3_000, 4_000),
-            RoomPreset(R.id.room_preset_small, "작은방", 2_700, 3_000),
-            RoomPreset(R.id.room_preset_master, "안방", 3_600, 4_200),
-            RoomPreset(R.id.room_preset_living, "거실", 4_500, 5_500),
+            RoomPreset("원룸", 3_000, 4_000),
+            RoomPreset("작은방", 2_700, 3_000),
+            RoomPreset("안방", 3_600, 4_200),
+            RoomPreset("거실", 4_500, 5_500),
         )
     }
 }

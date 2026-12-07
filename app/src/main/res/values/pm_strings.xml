@@ -42,7 +42,6 @@
     <string name="pm_invite_sent">%1$s님을 초대했어요.</string>
     <string name="pm_invite_no_friends_title">초대할 친구가 없어요</string>
     <string name="pm_invite_no_friends">마이페이지에서 친구를 먼저 추가해 주세요. 친구 요청이 수락되면 프로젝트에 초대할 수 있어요.</string>
-    <string name="pm_invite_ok">확인</string>
     <string name="pm_invite_not_friend">친구만 초대할 수 있어요.</string>
     <string name="pm_invite_exists">이미 초대했거나 참여 중인 친구예요.</string>
     <string name="pm_invites">받은 초대</string>

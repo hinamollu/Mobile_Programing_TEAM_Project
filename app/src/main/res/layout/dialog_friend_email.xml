@@ -19,4 +19,8 @@
             android:importantForAutofill="no"
             android:inputType="textEmailAddress" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/friendEmailError"
+        style="@style/Form.Error" />
 </LinearLayout>

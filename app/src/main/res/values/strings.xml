@@ -44,10 +44,6 @@
     <string name="room_openings_empty">아직 등록한 요소가 없어요. 문과 창문을 추가하면 가구가 가리는지 배치 화면에서 확인할 수 있어요.</string>
     <string name="room_openings_note">여기서 바꾼 내용은 이후에 새로 만드는 프로젝트부터 적용돼요.</string>
     <string name="room_opening_detail">%1$s 벽 · 너비 %2$dmm</string>
-    <string name="room_preset_studio">원룸 3.0 × 4.0m</string>
-    <string name="room_preset_small">작은방 2.7 × 3.0m</string>
-    <string name="room_preset_master">안방 3.6 × 4.2m</string>
-    <string name="room_preset_living">거실 4.5 × 5.5m</string>
     <string name="furniture_add_title">가구 추가</string>
     <string name="furniture_edit_title">가구 수정</string>
     <string name="furniture_form_name">가구 이름</string>
@@ -63,7 +59,6 @@
     <string name="first_run_start">시작하기</string>
     <string name="friends_title">친구</string>
     <string name="friends_add">친구 추가</string>
-    <string name="friends_add_title">친구 추가</string>
     <string name="friends_email_hint">friend@example.com</string>
     <string name="friends_send">요청 보내기</string>
     <string name="friends_incoming">받은 요청</string>

@@ -44,6 +44,8 @@ data class Opening(
     val sillHeight: Int? = null,
     val hinge: String? = null,
     val swing: String? = null,
+    /** 쓰기 응답에만 있다: 저장 후 프로젝트 revision (라이브러리 방이면 null). */
+    val revision: Int? = null,
 )
 
 @Serializable
@@ -142,6 +144,8 @@ data class Placement(
     val x: Int,
     val y: Int,
     val rotation: Int,
+    /** 쓰기 응답에만 있다: 저장 후 프로젝트 revision. */
+    val revision: Int? = null,
 )
 
 @Serializable

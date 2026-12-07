@@ -31,8 +31,8 @@ import com.mobileprograming.teamproject.data.Room
 import com.mobileprograming.teamproject.data.User
 import com.mobileprograming.teamproject.data.handleApiError
 import com.mobileprograming.teamproject.data.launchApi
+import com.mobileprograming.teamproject.data.pollWhileStarted
 import com.mobileprograming.teamproject.ui.bindEmptyState
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Entry point. 목록 → 프로젝트 → 배치안 화면을 한 Fragment 안에서 전환한다. 데이터는 서버에서 온다. */
@@ -76,14 +76,9 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { state.changes.collect { render() } }
                 launch { state.errors.collect { requireContext().handleApiError(it) } }
-                launch {
-                    while (true) {
-                        delay(REVISION_POLL_MS)
-                        state.pollRevision()
-                    }
-                }
             }
         }
+        viewLifecycleOwner.pollWhileStarted { state.pollRevision() }
         render()
     }
 
@@ -278,7 +273,7 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
             if (friends.isEmpty()) {
                 track(AlertDialog.Builder(requireContext()).setTitle(R.string.pm_invite_no_friends_title)
                     .setMessage(R.string.pm_invite_no_friends)
-                    .setPositiveButton(R.string.pm_invite_ok, null).create())
+                    .setPositiveButton(android.R.string.ok, null).create())
                 return@launchApi
             }
             var chosen = 0
@@ -379,9 +374,5 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         rows?.adapter = null
         rows = null
         super.onDestroyView()
-    }
-
-    private companion object {
-        const val REVISION_POLL_MS = 5_000L
     }
 }

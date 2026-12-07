@@ -1,6 +1,7 @@
 package com.mobileprograming.teamproject.feature.mypage
 
 import android.os.Bundle
+import android.util.Patterns
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -12,8 +13,10 @@ import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
 import androidx.core.view.updatePaddingRelative
 import androidx.fragment.app.Fragment
-import com.example.ourroom.applyProjectButtonColor
 import androidx.lifecycle.lifecycleScope
+import com.example.ourroom.applyProjectButtonColor
+import com.example.ourroom.hideOnEdit
+import com.example.ourroom.showFieldError
 import com.mobileprograming.teamproject.R
 import com.mobileprograming.teamproject.data.ApiException
 import com.mobileprograming.teamproject.data.Backend
@@ -55,8 +58,8 @@ class MyPageFragment : Fragment(R.layout.fragment_my_page) {
             val user = Backend.call { me() }
             Backend.session.saveUser(user)
             show(user)
-            showFriends(Backend.call { friends() })
         }
+        refreshFriends()
     }
 
     private fun refreshFriends() {
@@ -150,16 +153,17 @@ class MyPageFragment : Fragment(R.layout.fragment_my_page) {
     private fun addFriend() {
         val form = layoutInflater.inflate(R.layout.dialog_friend_email, null)
         val input = form.findViewById<EditText>(R.id.friendEmailInput)
+        val error = form.findViewById<TextView>(R.id.friendEmailError).apply { hideOnEdit(input) }
         val dialog = AlertDialog.Builder(requireContext())
-            .setTitle(R.string.friends_add_title)
+            .setTitle(R.string.friends_add)
             .setView(form)
             .setNegativeButton(R.string.pm_cancel, null)
             .setPositiveButton(R.string.friends_send, null)
             .show().apply { applyProjectButtonColor() }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val email = input.text.toString().trim()
-            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                input.error = getString(R.string.auth_email_error)
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                input.showFieldError(error, getString(R.string.auth_email_error))
                 return@setOnClickListener
             }
             dialog.dismiss()

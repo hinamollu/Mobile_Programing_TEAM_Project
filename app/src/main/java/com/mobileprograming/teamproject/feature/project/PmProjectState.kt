@@ -16,7 +16,9 @@ import com.mobileprograming.teamproject.feature.placement.arrangeNewItems
 import com.mobileprograming.teamproject.feature.placement.gridRoomOf
 import com.mobileprograming.teamproject.feature.placement.toPatch
 import com.mobileprograming.teamproject.feature.placement.toPlacedItem
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -204,8 +206,11 @@ class PmProjectState : ViewModel() {
     // ---- 내부 ----
 
     private suspend fun loadProjects() {
-        projects = Backend.call { projects() }.map { it.toUi() }
-        invites = Backend.call { invites() }
+        coroutineScope {
+            val loadedInvites = async { Backend.call { invites() } }
+            projects = Backend.call { projects() }.map { it.toUi() }
+            invites = loadedInvites.await()
+        }
         projectsLoaded = true
     }
 

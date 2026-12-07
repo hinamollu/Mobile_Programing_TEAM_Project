@@ -16,9 +16,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.example.ourroom.applyEditorInsets
 import com.mobileprograming.teamproject.R
 import com.mobileprograming.teamproject.data.ApiException
@@ -27,6 +25,7 @@ import com.mobileprograming.teamproject.data.Layout
 import com.mobileprograming.teamproject.data.Room
 import com.mobileprograming.teamproject.data.handleApiError
 import com.mobileprograming.teamproject.data.launchApi
+import com.mobileprograming.teamproject.data.pollWhileStarted
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -118,14 +117,7 @@ class PlacementActivity : AppCompatActivity() {
         environmentMenu.isEnabled = false
         render()
         launchApi { load(initial = true) }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    delay(POLL_INTERVAL_MS)
-                    pollRevision()
-                }
-            }
-        }
+        pollWhileStarted { pollRevision() }
     }
 
     private suspend fun load(initial: Boolean) {
@@ -151,6 +143,11 @@ class PlacementActivity : AppCompatActivity() {
         } catch (_: ApiException) {
             // 백그라운드 확인이므로 오류는 알리지 않고 다음 주기에 다시 시도한다.
         }
+    }
+
+    /** 내 저장이 바로 다음 revision이면 따라가서, 내 변경 때문에 다시 불러오지 않게 한다. */
+    private fun noteOwnRevision(saved: Int?) {
+        if (saved == revision + 1) revision = saved
     }
 
     private fun hasLocalChanges(): Boolean =
@@ -236,19 +233,19 @@ class PlacementActivity : AppCompatActivity() {
                 }
                 for ((id, pose) in moved) {
                     attempt({ previousPoses[id]?.let { syncedPoses[id] = it } ?: syncedPoses.remove(id) }) {
-                        Backend.call { movePlacement(id, pose.toPatch()) }
+                        noteOwnRevision(Backend.call { movePlacement(id, pose.toPatch()) }.revision)
                     }
                 }
                 if (room != null) {
                     for (fixture in created) {
                         attempt({ syncedFixtures.remove(fixture.id) }) {
-                            Backend.call { createOpening(room, fixture.toOpeningRequest(includeId = true)) }
+                            noteOwnRevision(Backend.call { createOpening(room, fixture.toOpeningRequest(includeId = true)) }.revision)
                         }
                     }
                 }
                 for (fixture in updated) {
                     attempt({ previousFixtures[fixture.id]?.let { syncedFixtures[fixture.id] = it } }) {
-                        Backend.call { updateOpening(fixture.id, fixture.toOpeningRequest(includeId = false)) }
+                        noteOwnRevision(Backend.call { updateOpening(fixture.id, fixture.toOpeningRequest(includeId = false)) }.revision)
                     }
                 }
                 for (id in deleted.keys) {
@@ -283,12 +280,7 @@ class PlacementActivity : AppCompatActivity() {
 
     private fun showEnvironmentMenu(anchor: View) {
         val menu = PopupMenu(this, anchor)
-        for (type in FixtureType.entries) {
-            menu.menu.add("${type.label} 추가").setOnMenuItemClickListener {
-                editFixture(RoomFixture.centeredOnWall(type, roomSize))
-                true
-            }
-        }
+        menu.menu.addNewFixtureItems(roomSize, ::editFixture)
         for ((index, fixture) in fixtures.withIndex()) {
             menu.menu.add("${fixture.type.label} ${index + 1} · ${fixture.wall.label} 수정")
                 .setOnMenuItemClickListener {
@@ -407,7 +399,6 @@ class PlacementActivity : AppCompatActivity() {
         private const val EXTRA_PROJECT_ID = "project_id"
         private const val EXTRA_LAYOUT_ID = "layout_id"
         private const val SYNC_DELAY_MS = 600L
-        private const val POLL_INTERVAL_MS = 5_000L
 
         fun createIntent(context: Context, projectId: String, layoutId: String): Intent =
             Intent(context, PlacementActivity::class.java)
