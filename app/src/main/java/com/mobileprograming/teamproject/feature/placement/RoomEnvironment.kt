@@ -54,12 +54,3 @@ internal data class RoomFixture(
         }
     }
 }
-
-/** Matches the lifetime of the existing local room catalog. */
-internal object RoomEnvironmentStore {
-    private val rooms = mutableMapOf<String, List<RoomFixture>>()
-    fun load(key: String): List<RoomFixture> = rooms[key].orEmpty()
-    fun save(key: String, fixtures: List<RoomFixture>) {
-        rooms[key] = fixtures.toList()
-    }
-}

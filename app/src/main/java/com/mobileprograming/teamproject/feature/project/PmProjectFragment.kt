@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.Spinner
-import com.example.ourroom.RoomCatalog
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageButton
@@ -18,11 +17,19 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mobileprograming.teamproject.R
+import com.mobileprograming.teamproject.data.Backend
+import com.mobileprograming.teamproject.data.Room
+import com.mobileprograming.teamproject.data.handleApiError
+import com.mobileprograming.teamproject.data.launchApi
+import kotlinx.coroutines.launch
 
-/** Entry point. Internal routes remain local; no shared graph or Activity edits required. */
+/** Entry point. 목록 → 프로젝트 → 배치안 화면을 한 Fragment 안에서 전환한다. 데이터는 서버에서 온다. */
 class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
     private val state: PmProjectState by viewModels()
     private var rows: RecyclerView? = null
@@ -55,7 +62,19 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         view.findViewById<View>(R.id.pm_share).setOnClickListener {
             state.project()?.let { project -> external { onPmShareProject(project.id) } }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { state.changes.collect { render() } }
+                launch { state.errors.collect { requireContext().handleApiError(it) } }
+            }
+        }
         render()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 탭 전환·배치 화면에서 돌아올 때 최신 상태로 갱신한다.
+        state.refresh()
     }
 
     private fun navigation(): PmProjectNavigation? {
@@ -90,10 +109,10 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         val add = root.findViewById<View>(R.id.pm_add)
         when {
             plan != null -> {
-                content += Row(getString(R.string.pm_selected_count, state.furniture(plan).size))
-                content += state.furniture(plan).map { furniture ->
+                content += Row(getString(R.string.pm_selected_count, plan.furniture.size))
+                content += plan.furniture.map { furniture ->
                     Row(furniture.name, furniture.category, getString(R.string.pm_remove), onPrimary = {
-                        state.setFurniture(plan.furnitureIds.filterNot { it == furniture.id }); render()
+                        state.removeFurniture(furniture.id)
                     })
                 }
                 add.contentDescription = getString(R.string.pm_furniture_add)
@@ -101,18 +120,16 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
             }
             project != null -> {
                 content += project.plans.map { layout ->
-                    Row(layout.name, primary = getString(R.string.pm_furniture_count, state.furniture(layout).size),
+                    Row(layout.name, primary = getString(R.string.pm_furniture_count, layout.furniture.size),
                         secondary = getString(R.string.pm_place), tertiary = getString(R.string.pm_duplicate),
                         onPrimary = { state.planId = layout.id; render() },
-                        onSecondary = {
-                            external { onPmPlaceFurniture(project.id, layout.id, state.furniture(layout), project.baseRoomId) }
-                        },
-                        onTertiary = { state.duplicatePlan(layout.id); render() },
-                        onDelete = { confirm { state.deletePlan(layout.id); render() } })
+                        onSecondary = { external { onPmPlaceFurniture(project.id, layout.id) } },
+                        onTertiary = { state.duplicatePlan(layout.id) },
+                        onDelete = { confirm { state.deletePlan(layout.id) } })
                 }
                 add.contentDescription = getString(R.string.pm_plan_add)
                 add.setOnClickListener {
-                    nameDialog(R.string.pm_plan_create) { name, _, _ -> state.createPlan(name); render() }
+                    nameDialog(R.string.pm_plan_create) { name, _ -> state.createPlan(name) }
                 }
             }
             else -> {
@@ -121,33 +138,35 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                     val projects = state.projects.filter { it.shared == shared }
                     if (projects.isEmpty()) content += Row(getString(R.string.pm_empty))
                     content += projects.map { item ->
-                        Row(item.name, getString(R.string.pm_plan_count, item.plans.size),
+                        Row(item.name, getString(R.string.pm_plan_count, item.planCount),
                             getString(R.string.pm_open_project), tertiary = getString(R.string.pm_manage),
                             kind = getString(if (item.shared) R.string.pm_shared else R.string.pm_personal),
-                            onPrimary = { state.projectId = item.id; state.planId = null; render() },
+                            onPrimary = { state.open(item.id) },
                             onTertiary = { anchor ->
                                 PopupMenu(requireContext(), anchor).apply {
                                     menu.add(R.string.pm_open_project).setOnMenuItemClickListener {
-                                        state.projectId = item.id; state.planId = null; render(); true
+                                        state.open(item.id); true
                                     }
-                                    menu.add(R.string.pm_project_edit).setOnMenuItemClickListener {
-                                        nameDialog(R.string.pm_project_edit, item) { name, checked, _ ->
-                                            state.saveProject(item.id, name, checked); render()
-                                        }; true
-                                    }
-                                    menu.add(R.string.pm_delete).setOnMenuItemClickListener {
-                                        confirm { state.deleteProject(item.id); render() }; true
+                                    if (item.owner) {
+                                        menu.add(R.string.pm_project_edit).setOnMenuItemClickListener {
+                                            nameDialog(R.string.pm_project_edit, item.name) { name, _ ->
+                                                state.renameProject(item.id, name)
+                                            }; true
+                                        }
+                                        menu.add(R.string.pm_delete).setOnMenuItemClickListener {
+                                            confirm { state.deleteProject(item.id) }; true
+                                        }
+                                    } else {
+                                        menu.add(R.string.pm_leave).setOnMenuItemClickListener {
+                                            confirm(R.string.pm_leave_title) { state.leaveProject(item.id) }; true
+                                        }
                                     }
                                 }.show()
                             })
                     }
                 }
                 add.contentDescription = getString(R.string.pm_project_add)
-                add.setOnClickListener {
-                    nameDialog(R.string.pm_project_create, projectInput = true) { name, shared, roomId ->
-                        state.saveProject(null, name, shared, roomId); render()
-                    }
-                }
+                add.setOnClickListener { createProject() }
             }
         }
         if (content.isEmpty()) content += Row(getString(R.string.pm_empty))
@@ -163,32 +182,44 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(teal)
     }
 
-    private fun confirm(action: () -> Unit) {
-        track(AlertDialog.Builder(requireContext()).setTitle(R.string.pm_delete_title)
+    private fun confirm(title: Int = R.string.pm_delete_title, action: () -> Unit) {
+        track(AlertDialog.Builder(requireContext()).setTitle(title)
             .setMessage(R.string.pm_delete_message).setNegativeButton(R.string.pm_cancel, null)
             .setPositiveButton(R.string.pm_delete) { _, _ -> action() }.create())
     }
 
+    /** 프로젝트를 만들려면 기준 방이 필요하므로 방 목록을 먼저 불러온다. */
+    private fun createProject() {
+        launchApi {
+            val rooms = Backend.call { rooms() }
+            if (rooms.isEmpty()) {
+                Toast.makeText(requireContext(), R.string.pm_need_room, Toast.LENGTH_LONG).show()
+                return@launchApi
+            }
+            nameDialog(R.string.pm_project_create, rooms = rooms) { name, roomId ->
+                if (roomId != null) state.createProject(name, roomId)
+            }
+        }
+    }
+
+    /** 이름 입력 대화상자. rooms가 있으면 기준 방 선택도 함께 받는다. */
     private fun nameDialog(
-        title: Int, project: PmProjectUiModel? = null, projectInput: Boolean = project != null,
-        save: (String, Boolean, Int?) -> Unit
+        title: Int, initialName: String = "", rooms: List<Room> = emptyList(),
+        save: (String, String?) -> Unit
     ) {
         val form = layoutInflater.inflate(R.layout.pm_dialog_name, null)
         val input = form.findViewById<EditText>(R.id.pm_input)
-        val shared = form.findViewById<CheckBox>(R.id.pm_shared)
         val roomPicker = form.findViewById<Spinner>(R.id.pm_base_room)
-        val rooms = if (projectInput && project == null) RoomCatalog.snapshot() else emptyList()
-        if (projectInput && project == null) {
+        // 공유 여부는 초대로 정해지므로 직접 고르지 않는다.
+        form.findViewById<CheckBox>(R.id.pm_shared).visibility = View.GONE
+        if (rooms.isNotEmpty()) {
             form.findViewById<View>(R.id.pm_base_room_label).visibility = View.VISIBLE
             roomPicker.visibility = View.VISIBLE
             roomPicker.adapter = ArrayAdapter(
-                requireContext(), android.R.layout.simple_spinner_item,
-                listOf(getString(R.string.pm_no_base_room)) + rooms.map { it.name }
+                requireContext(), android.R.layout.simple_spinner_item, rooms.map { it.name }
             ).apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         }
-        input.setText(project?.name.orEmpty())
-        shared.visibility = if (projectInput) View.VISIBLE else View.GONE
-        shared.isChecked = project?.shared ?: false
+        input.setText(initialName)
         val dialog = AlertDialog.Builder(requireContext()).setTitle(title).setView(form)
             .setNegativeButton(R.string.pm_cancel, null).setPositiveButton(R.string.pm_save, null).create()
         track(dialog)
@@ -196,30 +227,32 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
             val name = input.text.toString().trim()
             if (name.isBlank()) input.error = getString(R.string.pm_name_error)
             else {
-                val roomId = rooms.getOrNull(roomPicker.selectedItemPosition - 1)?.id
-                save(name, shared.isChecked, roomId)
+                save(name, rooms.getOrNull(roomPicker.selectedItemPosition)?.id)
                 dialog.dismiss()
             }
         }
     }
 
+    /** 내 가구 목록에서 골라 배치안에 추가한다. 이미 놓인 가구는 목록에서 뺀다. */
     private fun selectFurniture() {
         val plan = state.plan() ?: return
-        val available = state.catalog.filterNot { it.id in plan.furnitureIds }
-        if (available.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.pm_catalog_empty, Toast.LENGTH_SHORT).show(); return
+        launchApi {
+            val placed = plan.furniture.mapNotNull { it.furnitureId }.toSet()
+            val available = Backend.call { furniture() }.filterNot { it.id in placed }
+            if (available.isEmpty()) {
+                Toast.makeText(requireContext(), R.string.pm_catalog_empty, Toast.LENGTH_SHORT).show()
+                return@launchApi
+            }
+            val checked = BooleanArray(available.size)
+            track(AlertDialog.Builder(requireContext()).setTitle(R.string.pm_catalog)
+                .setMultiChoiceItems(available.map { item -> "${item.name} · ${item.type}" }.toTypedArray(), checked) { _, index, value ->
+                    checked[index] = value
+                }.setNegativeButton(R.string.pm_cancel, null)
+                .setPositiveButton(R.string.pm_save) { _, _ ->
+                    val selected = available.filterIndexed { index, _ -> checked[index] }
+                    if (selected.isNotEmpty()) state.addFurniture(selected)
+                }.create())
         }
-        val checked = BooleanArray(available.size)
-        track(AlertDialog.Builder(requireContext()).setTitle(R.string.pm_catalog)
-            .setMultiChoiceItems(available.map { item ->
-                if (item.category.isBlank()) item.name else "${item.name} · ${item.category}"
-            }.toTypedArray(), checked) { _, index, value ->
-                checked[index] = value
-            }.setNegativeButton(R.string.pm_cancel, null)
-            .setPositiveButton(R.string.pm_save) { _, _ ->
-                state.setFurniture(plan.furnitureIds + available.filterIndexed { index, _ -> checked[index] }.map { it.id })
-                render()
-            }.create())
     }
 
     private inner class Cards(private val items: List<Row>) : RecyclerView.Adapter<Cards.Holder>() {

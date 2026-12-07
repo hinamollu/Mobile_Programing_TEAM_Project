@@ -12,23 +12,39 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
-import com.example.ourroom.FurnitureCatalog
-import com.example.ourroom.RoomCatalog
+import androidx.lifecycle.lifecycleScope
 import com.example.ourroom.applyEditorInsets
 import com.mobileprograming.teamproject.R
+import com.mobileprograming.teamproject.data.ApiException
+import com.mobileprograming.teamproject.data.Backend
+import com.mobileprograming.teamproject.data.Layout
+import com.mobileprograming.teamproject.data.Room
+import com.mobileprograming.teamproject.data.handleApiError
+import com.mobileprograming.teamproject.data.launchApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 import kotlin.math.roundToLong
 
+/** 저장 요청과 다시 불러오기를 한 줄로 세운다 (화면 회전 중에도 순서 보장). */
+private val syncLock = Mutex()
+
 /**
  * 2D 격자 배치 화면. 프로젝트 화면의 "배치하기"에서 열린다 (MainActivity.onPmPlaceFurniture).
- * 기존 방·가구 목록은 미터, 배치 화면의 치수는 밀리미터를 사용한다.
+ * 서버의 프로젝트 스냅샷(방 + 배치안)을 불러오고, 가구 이동·회전과 방 환경(문·창문·콘센트) 변경은
+ * 조작이 멈춘 뒤 바뀐 것만 서버에 저장한다.
  */
 class PlacementActivity : AppCompatActivity() {
 
-    private lateinit var planKey: String
+    private lateinit var projectId: String
+    private lateinit var layoutId: String
     private lateinit var placementView: PlacementView
     private lateinit var warningBanner: TextView
     private lateinit var warningRegion: ScrollView
@@ -37,11 +53,18 @@ class PlacementActivity : AppCompatActivity() {
     private lateinit var rotateButton: Button
     private lateinit var environmentModeButton: Button
     private lateinit var environmentMenu: ImageButton
-    private lateinit var roomKey: String
-    private lateinit var roomSize: SizeMm
+    private var roomId: String? = null
+    private var gridRoom = gridRoomOf(null)
+    private var roomSize = gridRoom.sizeMm()
     private var fixtures = emptyList<RoomFixture>()
     private var editingEnvironment = false
     private var selectedFixtureId: String? = null
+
+    /** 서버에 저장된 것으로 간주하는 상태. 현재 상태와 비교해 바뀐 것만 보낸다. */
+    private var loaded = false
+    private var syncedPoses = mutableMapOf<String, Pose>()
+    private var syncedFixtures = mutableMapOf<String, RoomFixture>()
+    private var syncJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,28 +72,13 @@ class PlacementActivity : AppCompatActivity() {
         setContentView(R.layout.activity_placement)
         findViewById<View>(R.id.placementRoot).applyEditorInsets()
 
-        val projectId = intent.getStringExtra(EXTRA_PROJECT_ID).orEmpty()
-        val planId = intent.getStringExtra(EXTRA_PLAN_ID).orEmpty()
-        planKey = "$projectId/$planId"
-        val furnitureIds = intent.getStringArrayListExtra(EXTRA_FURNITURE_IDS).orEmpty()
-
-        // 방: 프로젝트의 기본 방 id가 넘어오면 그 방, 아니면 첫 번째 방, 방이 하나도 없으면 4000mm x 3000mm 임시 방
-        val room = RoomCatalog.find(intent.getIntExtra(EXTRA_ROOM_ID, NO_ROOM))
-            ?: RoomCatalog.snapshot().firstOrNull()
-        val roomName = room?.name ?: "임시 방"
-        val roomWidthMm = (room?.width?.toDouble() ?: 4.0) * 1_000
-        val roomDepthMm = (room?.height?.toDouble() ?: 3.0) * 1_000
-        val gridRoom = GridRoom(GridUnits.roomCells(roomWidthMm), GridUnits.roomCells(roomDepthMm))
-        roomSize = SizeMm(GridUnits.cellsToMm(gridRoom.cols), GridUnits.cellsToMm(gridRoom.rows))
-        roomKey = room?.let { "room/${it.id}" } ?: "project/$projectId"
-        fixtures = RoomEnvironmentStore.load(roomKey).map { it.fittedTo(roomSize) }
+        projectId = intent.getStringExtra(EXTRA_PROJECT_ID).orEmpty()
+        layoutId = intent.getStringExtra(EXTRA_LAYOUT_ID).orEmpty()
         editingEnvironment = savedInstanceState?.getBoolean("environmentMode") ?: false
         selectedFixtureId = savedInstanceState?.getString("selectedFixture")
 
         findViewById<ImageButton>(R.id.placementBack).setOnClickListener { finish() }
-        findViewById<TextView>(R.id.placementTitle).text = "$roomName 배치"
-        findViewById<TextView>(R.id.placementSubtitle).text =
-            "${roomWidthMm.roundToLong()}mm × ${roomDepthMm.roundToLong()}mm · 1칸 = ${GridUnits.CELL_MM}mm"
+        findViewById<TextView>(R.id.placementTitle).text = "불러오는 중…"
         warningBanner = findViewById(R.id.placementWarning)
         warningRegion = findViewById(R.id.placementWarningRegion)
         infoTitle = findViewById(R.id.placementInfoTitle)
@@ -80,22 +88,8 @@ class PlacementActivity : AppCompatActivity() {
         environmentMenu = findViewById(R.id.placementEnvironmentMenu)
         placementView = findViewById(R.id.placementView)
 
-        val items = furnitureIds.distinct().mapNotNull { FurnitureCatalog.find(it) }.map { f ->
-            val widthMm = f.width * 1_000
-            val depthMm = f.depth * 1_000
-            PlacedItem(
-                id = f.id,
-                name = f.name,
-                baseCols = GridUnits.furnitureCells(widthMm),
-                baseRows = GridUnits.furnitureCells(depthMm),
-                baseWidthMm = widthMm,
-                baseDepthMm = depthMm,
-                heightMm = f.height?.times(1_000),
-            )
-        }
-        PlacementArranger.arrange(gridRoom, items, PlacementStore.load(planKey))
-
         rotateButton.setOnClickListener {
+            if (!loaded) return@setOnClickListener
             if (editingEnvironment) {
                 val fixture = fixtures.find { it.id == selectedFixtureId }
                 if (fixture != null) editFixture(fixture) else showEnvironmentMenu(rotateButton)
@@ -114,14 +108,130 @@ class PlacementActivity : AppCompatActivity() {
             val current = fixtures.find { it.id == moved.id }
             if (moved != current) saveFixture(moved)
         }
-        placementView.setRoom(gridRoom)
-        updateEnvironment()
         placementView.onStateChanged = {
-            val current = placementView.itemsSnapshot()
-            PlacementStore.save(planKey, current)
             render()
+            scheduleSync()
         }
-        placementView.setItems(items)
+        environmentModeButton.isEnabled = false
+        environmentMenu.isEnabled = false
+        render()
+        load()
+    }
+
+    private fun load() {
+        launchApi {
+            val snapshot = syncLock.withLock { Backend.call { project(projectId) } }
+            val layout = snapshot.layouts.find { it.id == layoutId }
+            if (layout == null) {
+                Toast.makeText(this@PlacementActivity, "배치안을 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
+                finish()
+                return@launchApi
+            }
+            show(snapshot.room, layout)
+        }
+    }
+
+    private fun show(room: Room?, layout: Layout) {
+        roomId = room?.id
+        gridRoom = gridRoomOf(room)
+        roomSize = gridRoom.sizeMm()
+        val roomName = room?.name ?: "임시 방"
+        val widthMm = room?.width ?: FALLBACK_ROOM_WIDTH_MM
+        val lengthMm = room?.length ?: FALLBACK_ROOM_LENGTH_MM
+        findViewById<TextView>(R.id.placementTitle).text = "$roomName · ${layout.name}"
+        findViewById<TextView>(R.id.placementSubtitle).text =
+            "${widthMm}mm × ${lengthMm}mm · 1칸 = ${GridUnits.CELL_MM}mm"
+
+        fixtures = room?.openings.orEmpty().mapNotNull { it.toFixture()?.fittedTo(roomSize) }
+        if (fixtures.none { it.id == selectedFixtureId }) selectedFixtureId = null
+        syncedFixtures = fixtures.associateBy { it.id }.toMutableMap()
+        // 방이 없으면 문·창문을 저장할 곳이 없으므로 환경 설정을 막는다.
+        environmentModeButton.isEnabled = roomId != null
+        environmentMenu.isEnabled = roomId != null
+        if (roomId == null) editingEnvironment = false
+
+        loaded = false
+        placementView.setRoom(gridRoom)
+        placementView.setItems(layout.placements.map { it.toPlacedItem() })
+        // 방 밖 좌표는 setItems가 안쪽으로 밀어 넣으므로, 그 결과를 기준으로 삼아 열기만 해도 저장되지 않게 한다.
+        syncedPoses = placementView.itemsSnapshot().associate { it.id to it.pose() }.toMutableMap()
+        loaded = true
+        updateEnvironment()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // 화면을 떠나면 기다리지 않고 바로 저장한다. 요청은 앱 스코프에서 끝까지 진행된다.
+        syncJob?.cancel()
+        flush()
+    }
+
+    private fun scheduleSync() {
+        if (!loaded) return
+        syncJob?.cancel()
+        syncJob = lifecycleScope.launch {
+            delay(SYNC_DELAY_MS)
+            flush()
+        }
+    }
+
+    /** 마지막 저장 이후 바뀐 가구 자세와 방 환경을 서버에 보낸다. */
+    private fun flush() {
+        if (!loaded) return
+        val poses = placementView.itemsSnapshot().associate { it.id to it.pose() }
+        val moved = poses.filter { (id, pose) -> syncedPoses[id] != pose }
+        val current = fixtures.associateBy { it.id }
+        val created = current.values.filter { it.id !in syncedFixtures }
+        val updated = current.values.filter { it.id in syncedFixtures && syncedFixtures[it.id] != it }
+        val deleted = syncedFixtures.filterKeys { it !in current }
+        val room = roomId
+        if (moved.isEmpty() && created.isEmpty() && updated.isEmpty() && deleted.isEmpty()) return
+
+        // 먼저 저장된 것으로 표시하고, 실패한 것만 되돌려 다음 저장 때 다시 보낸다.
+        val previousPoses = moved.keys.associateWith { syncedPoses[it] }
+        val previousFixtures = (updated.map { it.id } + deleted.keys).associateWith { syncedFixtures[it] }
+        syncedPoses.putAll(moved)
+        current.values.forEach { syncedFixtures[it.id] = it }
+        deleted.keys.forEach { syncedFixtures.remove(it) }
+
+        val app = applicationContext
+        Backend.appScope.launch {
+            syncLock.withLock {
+                var failure: ApiException? = null
+                suspend fun attempt(onFailure: () -> Unit, block: suspend () -> Unit) {
+                    try {
+                        block()
+                    } catch (e: ApiException) {
+                        // 이미 삭제된 대상(404)은 다시 보내도 소용없으므로 되돌리지 않는다.
+                        if (e.status != 404) onFailure()
+                        if (failure == null && e.status != 404) failure = e
+                    }
+                }
+                for ((id, pose) in moved) {
+                    attempt({ previousPoses[id]?.let { syncedPoses[id] = it } ?: syncedPoses.remove(id) }) {
+                        Backend.call { movePlacement(id, pose.toPatch()) }
+                    }
+                }
+                if (room != null) {
+                    for (fixture in created) {
+                        attempt({ syncedFixtures.remove(fixture.id) }) {
+                            Backend.call { createOpening(room, fixture.toOpeningRequest(includeId = true)) }
+                        }
+                    }
+                }
+                for (fixture in updated) {
+                    attempt({ previousFixtures[fixture.id]?.let { syncedFixtures[fixture.id] = it } }) {
+                        Backend.call { updateOpening(fixture.id, fixture.toOpeningRequest(includeId = false)) }
+                    }
+                }
+                for (id in deleted.keys) {
+                    attempt({ previousFixtures[id]?.let { syncedFixtures[id] = it } }) {
+                        Backend.call { deleteOpening(id) }
+                    }
+                }
+                failure?.let { app.handleApiError(it) }
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -140,8 +250,8 @@ class PlacementActivity : AppCompatActivity() {
             fixtures.map { if (it.id == fixture.id) fixture else it }
         } else fixtures + fixture
         selectedFixtureId = fixture.id
-        RoomEnvironmentStore.save(roomKey, fixtures)
         updateEnvironment()
+        scheduleSync()
     }
 
     private fun showEnvironmentMenu(anchor: View) {
@@ -179,8 +289,8 @@ class PlacementActivity : AppCompatActivity() {
             onDelete = {
                 fixtures = fixtures.filterNot { it.id == fixture.id }
                 selectedFixtureId = null
-                RoomEnvironmentStore.save(roomKey, fixtures)
                 updateEnvironment()
+                scheduleSync()
             },
         )
     }
@@ -215,6 +325,13 @@ class PlacementActivity : AppCompatActivity() {
         }
         val item = placementView.selected
         rotateButton.text = "90° 회전"
+        if (!loaded) {
+            rotateButton.isEnabled = false
+            rotateButton.alpha = 0.4f
+            infoTitle.text = "배치안을 불러오는 중입니다"
+            infoDetail.text = ""
+            return
+        }
         rotateButton.isEnabled = item != null
         rotateButton.alpha = if (item != null) 1f else 0.4f
         if (item == null) {
@@ -266,22 +383,13 @@ class PlacementActivity : AppCompatActivity() {
     }
 
     companion object {
-        const val NO_ROOM = -1
         private const val EXTRA_PROJECT_ID = "project_id"
-        private const val EXTRA_PLAN_ID = "plan_id"
-        private const val EXTRA_FURNITURE_IDS = "furniture_ids"
-        private const val EXTRA_ROOM_ID = "room_id"
+        private const val EXTRA_LAYOUT_ID = "layout_id"
+        private const val SYNC_DELAY_MS = 600L
 
-        fun createIntent(
-            context: Context,
-            projectId: String,
-            planId: String,
-            furnitureIds: List<String>,
-            roomId: Int?
-        ): Intent = Intent(context, PlacementActivity::class.java)
-            .putExtra(EXTRA_PROJECT_ID, projectId)
-            .putExtra(EXTRA_PLAN_ID, planId)
-            .putStringArrayListExtra(EXTRA_FURNITURE_IDS, ArrayList(furnitureIds))
-            .putExtra(EXTRA_ROOM_ID, roomId ?: NO_ROOM)
+        fun createIntent(context: Context, projectId: String, layoutId: String): Intent =
+            Intent(context, PlacementActivity::class.java)
+                .putExtra(EXTRA_PROJECT_ID, projectId)
+                .putExtra(EXTRA_LAYOUT_ID, layoutId)
     }
 }

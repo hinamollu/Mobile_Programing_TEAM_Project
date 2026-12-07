@@ -13,7 +13,6 @@ import com.mobileprograming.teamproject.data.openLogin
 import com.mobileprograming.teamproject.databinding.ActivityMainBinding
 import com.mobileprograming.teamproject.feature.mypage.MyPageFragment
 import com.mobileprograming.teamproject.feature.placement.PlacementActivity
-import com.mobileprograming.teamproject.feature.project.PmFurnitureUiModel
 import com.mobileprograming.teamproject.feature.project.PmProjectNavigation
 import com.mobileprograming.teamproject.feature.project.PmWorkspaceDestinations
 import com.mobileprograming.teamproject.feature.project.PmWorkspaceFragment
@@ -49,13 +48,8 @@ class MainActivity : AppCompatActivity(), PmWorkspaceDestinations, PmProjectNavi
         PmWorkspaceTab.PROJECTS -> null
     }
 
-    override fun onPmPlaceFurniture(
-        projectId: String,
-        planId: String,
-        furniture: List<PmFurnitureUiModel>,
-        baseRoomId: Int?,
-    ) {
-        startActivity(PlacementActivity.createIntent(this, projectId, planId, furniture.map { it.id }, baseRoomId))
+    override fun onPmPlaceFurniture(projectId: String, planId: String) {
+        startActivity(PlacementActivity.createIntent(this, projectId, planId))
     }
 
     override fun onPmShareProject(projectId: String) {
