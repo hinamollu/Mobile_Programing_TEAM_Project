@@ -13,10 +13,7 @@
         <EditText android:id="@+id/etHeight" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:hint="세로(m)" android:inputType="numberDecimal" />
     </LinearLayout>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <EditText android:id="@+id/etDoor" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:hint="문 개수" android:inputType="number" />
-        <EditText android:id="@+id/etWindow" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:hint="창문 개수" android:inputType="number" />
-    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="문·창문·콘센트는 프로젝트의 배치 화면에서 '방 환경 설정'으로 추가합니다." android:textColor="#858A90" android:textSize="12sp" />
 
     <androidx.appcompat.widget.AppCompatButton
         style="@style/pm_CompactButton"

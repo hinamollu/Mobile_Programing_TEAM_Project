@@ -12,6 +12,10 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.mobileprograming.teamproject.data.Backend
+import com.mobileprograming.teamproject.data.Room
+import com.mobileprograming.teamproject.data.formatMeters
+import com.mobileprograming.teamproject.data.launchApi
 
 class RoomFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -36,8 +40,15 @@ class RoomFragment : Fragment() {
     }
 
     private fun refreshRooms() {
+        launchApi {
+            val rooms = Backend.call { rooms() }
+            showRooms(rooms)
+        }
+    }
+
+    private fun showRooms(rooms: List<Room>) {
         requireView().findViewById<RecyclerView>(R.id.recyclerViewRooms).adapter =
-            RoomAdapter(RoomCatalog.snapshot(), onEdit = { room ->
+            RoomAdapter(rooms, onEdit = { room ->
                 startActivity(Intent(requireContext(), RoomEditActivity::class.java)
                     .putExtra(RoomEditActivity.EXTRA_ROOM_ID, room.id))
             }, onDelete = { room ->
@@ -46,8 +57,10 @@ class RoomFragment : Fragment() {
                     .setMessage(room.name)
                     .setNegativeButton(R.string.pm_cancel, null)
                     .setPositiveButton(R.string.pm_delete) { _, _ ->
-                        RoomCatalog.delete(room.id)
-                        refreshRooms()
+                        launchApi {
+                            Backend.call { deleteRoom(room.id) }
+                            refreshRooms()
+                        }
                     }.show().applyProjectButtonColor()
             })
     }
@@ -55,9 +68,9 @@ class RoomFragment : Fragment() {
 
 // RecyclerView 어댑터 (방 목록 그려주는 역할)
 private class RoomAdapter(
-    private val roomList: List<RoomEntity>,
-    private val onEdit: (RoomEntity) -> Unit,
-    private val onDelete: (RoomEntity) -> Unit
+    private val roomList: List<Room>,
+    private val onEdit: (Room) -> Unit,
+    private val onDelete: (Room) -> Unit
 ) : RecyclerView.Adapter<RoomAdapter.RoomViewHolder>() {
     class RoomViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val tvTitle: TextView = view.findViewById(R.id.tvTitle)
@@ -73,7 +86,7 @@ private class RoomAdapter(
     override fun onBindViewHolder(holder: RoomViewHolder, position: Int) {
         val room = roomList[position]
         holder.tvTitle.text = room.name
-        holder.tvSub.text = "크기: ${room.width}m x ${room.height}m / 문: ${room.doorCount}개, 창문: ${room.windowCount}개"
+        holder.tvSub.text = "크기: ${formatMeters(room.width)}m x ${formatMeters(room.length)}m"
 
         // 4. 기획하신 `...` 버튼 팝업 띄우기 (수정/삭제)
         holder.btnMore.setOnClickListener {

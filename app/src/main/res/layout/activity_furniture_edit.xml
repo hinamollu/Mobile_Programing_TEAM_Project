@@ -47,8 +47,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:hint="높이 (m, 선택)"
+        android:hint="높이 (m)"
         android:inputType="numberDecimal" />
+
+    <EditText
+        android:id="@+id/etFurnitureType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:hint="종류 (예: 침대, 책상 · 선택)"
+        android:inputType="text"
+        android:maxLength="50" />
 
     <!-- 저장 버튼 -->
     <androidx.appcompat.widget.AppCompatButton

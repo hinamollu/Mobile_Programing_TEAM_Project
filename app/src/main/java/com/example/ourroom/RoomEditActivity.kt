@@ -6,7 +6,13 @@ import android.widget.EditText
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.mobileprograming.teamproject.R
+import com.mobileprograming.teamproject.data.Backend
+import com.mobileprograming.teamproject.data.RoomRequest
+import com.mobileprograming.teamproject.data.formatMeters
+import com.mobileprograming.teamproject.data.launchApi
+import com.mobileprograming.teamproject.data.parseMetersToMm
 
+/** 방 추가/수정. 화면은 미터로 입력받고 서버에는 mm로 저장한다. */
 class RoomEditActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -14,41 +20,42 @@ class RoomEditActivity : AppCompatActivity() {
         setContentView(R.layout.activity_room_edit)
         findViewById<android.view.View>(R.id.roomEditForm).applyEditorInsets()
 
-        val roomId = intent.getIntExtra(EXTRA_ROOM_ID, 0)
-        val current = RoomCatalog.find(roomId)
-        if (roomId != 0 && current == null) {
-            finish()
-            return
-        }
-
+        val roomId = intent.getStringExtra(EXTRA_ROOM_ID)
         val name = findViewById<EditText>(R.id.etRoomName)
         val width = findViewById<EditText>(R.id.etWidth)
         val length = findViewById<EditText>(R.id.etHeight)
-        val doors = findViewById<EditText>(R.id.etDoor)
-        val windows = findViewById<EditText>(R.id.etWindow)
-        if (current != null && savedInstanceState == null) {
-            name.setText(current.name)
-            width.setText(current.width.toString())
-            length.setText(current.height.toString())
-            doors.setText(current.doorCount.toString())
-            windows.setText(current.windowCount.toString())
+        val save = findViewById<Button>(R.id.btnSave)
+
+        if (roomId != null && savedInstanceState == null) {
+            save.isEnabled = false
+            launchApi {
+                val room = Backend.call { room(roomId) }
+                name.setText(room.name)
+                width.setText(formatMeters(room.width))
+                length.setText(formatMeters(room.length))
+                save.isEnabled = true
+            }
         }
 
-        findViewById<Button>(R.id.btnSave).setOnClickListener {
+        save.setOnClickListener {
             val roomName = name.text.toString().trim()
-            val roomWidth = width.text.toString().toFloatOrNull()
-            val roomLength = length.text.toString().toFloatOrNull()
-            val doorCount = doors.text.toString().ifBlank { "0" }.toIntOrNull()
-            val windowCount = windows.text.toString().ifBlank { "0" }.toIntOrNull()
+            val widthMm = parseMetersToMm(width.text.toString())
+            val lengthMm = parseMetersToMm(length.text.toString())
             when {
                 roomName.isEmpty() -> name.error = "방 이름을 입력해 주세요."
-                roomWidth == null || !roomWidth.isFinite() || roomWidth <= 0 -> width.error = "0보다 큰 가로 길이를 입력해 주세요."
-                roomLength == null || !roomLength.isFinite() || roomLength <= 0 -> length.error = "0보다 큰 세로 길이를 입력해 주세요."
-                doorCount == null || doorCount < 0 -> doors.error = "문 개수를 확인해 주세요."
-                windowCount == null || windowCount < 0 -> windows.error = "창문 개수를 확인해 주세요."
+                widthMm == null -> width.error = "0보다 크고 100m 이하인 가로 길이를 입력해 주세요."
+                lengthMm == null -> length.error = "0보다 크고 100m 이하인 세로 길이를 입력해 주세요."
                 else -> {
-                    RoomCatalog.save(RoomEntity(roomId, roomName, roomWidth, roomLength, doorCount, windowCount))
-                    finish()
+                    save.isEnabled = false
+                    val body = RoomRequest(roomName.take(100), widthMm, lengthMm)
+                    launchApi {
+                        try {
+                            Backend.call { if (roomId == null) createRoom(body) else updateRoom(roomId, body) }
+                            finish()
+                        } finally {
+                            save.isEnabled = true
+                        }
+                    }
                 }
             }
         }
