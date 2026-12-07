@@ -98,6 +98,7 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         val plan = state.plan()
         backHandler.isEnabled = project != null
         root.findViewById<View>(R.id.pm_back).visibility = if (project == null) View.GONE else View.VISIBLE
+        root.findViewById<View>(R.id.pm_logo).visibility = if (project == null) View.VISIBLE else View.GONE
         root.findViewById<View>(R.id.pm_share).visibility = if (project != null && plan == null) View.VISIBLE else View.GONE
         // Activity owns its toolbar. This title is local to the feature's view.
         root.findViewById<TextView>(R.id.pm_title).text = when {

@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Our room</string>
+    <string name="header_room">방</string>
+    <string name="header_furniture">가구 관리</string>
     <string name="auth_brand_tagline">함께 꾸미는 우리 집</string>
     <string name="auth_brand_name">아워룸</string>
     <string name="auth_login">로그인</string>

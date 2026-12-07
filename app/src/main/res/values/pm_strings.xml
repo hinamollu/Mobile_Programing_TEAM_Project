@@ -4,7 +4,7 @@
     <string name="pm_delete">삭제</string>
     <string name="pm_shared">공유 프로젝트</string>
     <string name="pm_personal">개인 프로젝트</string>
-    <string name="pm_list_title">내 배치 프로젝트</string>
+    <string name="pm_list_title">배치 프로젝트</string>
     <string name="pm_name_hint">이름 (필수, 최대 60자)</string>
     <string name="pm_name_error">이름을 입력해 주세요</string>
     <string name="pm_save">저장</string>
