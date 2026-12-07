@@ -21,6 +21,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mobileprograming.teamproject.R
+import com.mobileprograming.teamproject.feature.social.SocialRepository
 
 /** Entry point. Internal routes remain local; no shared graph or Activity edits required. */
 class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
@@ -53,8 +54,18 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backHandler)
         view.findViewById<View>(R.id.pm_back).setOnClickListener { state.back(); render() }
         view.findViewById<View>(R.id.pm_share).setOnClickListener {
-            state.project()?.let { project -> external { onPmShareProject(project.id) } }
+            state.project()?.let { project ->
+                SocialRepository.shared.ensureOwnedProject(project.id, project.name)
+                external { onPmShareProject(project.id) }
+            }
         }
+        render()
+    }
+
+    // 친구 초대를 수락하고 돌아오면 공유 프로젝트가 늘어나 있을 수 있으므로 보일 때마다 맞춘다.
+    override fun onResume() {
+        super.onResume()
+        state.syncShared(SocialRepository.shared.sharedProjects())
         render()
     }
 
@@ -121,7 +132,10 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                     val projects = state.projects.filter { it.shared == shared }
                     if (projects.isEmpty()) content += Row(getString(R.string.pm_empty))
                     content += projects.map { item ->
-                        Row(item.name, getString(R.string.pm_plan_count, item.plans.size),
+                        Row(item.name,
+                            if (item.shared) getString(R.string.social_plan_and_members, item.plans.size,
+                                SocialRepository.shared.memberCount(item.id).coerceAtLeast(1))
+                            else getString(R.string.pm_plan_count, item.plans.size),
                             getString(R.string.pm_open_project), tertiary = getString(R.string.pm_manage),
                             kind = getString(if (item.shared) R.string.pm_shared else R.string.pm_personal),
                             onPrimary = { state.projectId = item.id; state.planId = null; render() },
@@ -136,7 +150,11 @@ class PmProjectFragment : Fragment(R.layout.pm_fragment_projects) {
                                         }; true
                                     }
                                     menu.add(R.string.pm_delete).setOnMenuItemClickListener {
-                                        confirm { state.deleteProject(item.id); render() }; true
+                                        confirm {
+                                            state.deleteProject(item.id)
+                                            SocialRepository.shared.removeProject(item.id)
+                                            render()
+                                        }; true
                                     }
                                 }.show()
                             })

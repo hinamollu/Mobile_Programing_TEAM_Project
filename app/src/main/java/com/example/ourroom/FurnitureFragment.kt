@@ -29,8 +29,10 @@ class FurnitureFragment : Fragment(R.layout.fragment_furniture) {
     }
 
     private fun refreshFurniture() {
+        val items = FurnitureCatalog.snapshot()
+        requireView().findViewById<View>(R.id.tvEmptyFurniture).visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         requireView().findViewById<RecyclerView>(R.id.recyclerViewFurniture).adapter =
-            FurnitureAdapter(FurnitureCatalog.snapshot(), onEdit = { item ->
+            FurnitureAdapter(items, onEdit = { item ->
                 startActivity(Intent(requireContext(), FurnitureEditActivity::class.java)
                     .putExtra(FurnitureEditActivity.EXTRA_FURNITURE_ID, item.id))
             }, onDelete = { item ->

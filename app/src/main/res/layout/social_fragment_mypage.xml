@@ -1,0 +1,36 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/pm_background">
+<TextView android:layout_width="match_parent" android:layout_height="60dp" android:paddingHorizontal="16dp" android:gravity="center_vertical" android:background="@color/pm_card" android:elevation="2dp" android:text="@string/social_mypage_title" android:textColor="@color/pm_ink" android:textSize="20sp" android:textStyle="bold"/>
+<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/pm_card" android:elevation="1dp">
+<TextView android:id="@+id/mp_avatar" android:layout_width="64dp" android:layout_height="64dp" android:gravity="center" android:background="@drawable/social_avatar" android:textColor="@color/pm_teal" android:textSize="26sp" android:textStyle="bold" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp">
+<TextView android:id="@+id/mp_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/pm_ink" android:textSize="20sp" android:textStyle="bold"/>
+<TextView android:id="@+id/mp_email" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="#5C6A73" android:textSize="14sp"/>
+</LinearLayout>
+</LinearLayout>
+
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:paddingVertical="14dp" android:orientation="horizontal" android:background="@drawable/pm_card" android:elevation="1dp">
+<LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+<TextView android:id="@+id/mp_stat_friends" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/pm_teal" android:textSize="22sp" android:textStyle="bold"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/social_stat_friends" android:textColor="@color/pm_ink" android:textSize="12sp"/>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+<TextView android:id="@+id/mp_stat_shared" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/pm_teal" android:textSize="22sp" android:textStyle="bold"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/social_stat_shared" android:textColor="@color/pm_ink" android:textSize="12sp"/>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+<TextView android:id="@+id/mp_stat_unread" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/pm_teal" android:textSize="22sp" android:textStyle="bold"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/social_stat_unread" android:textColor="@color/pm_ink" android:textSize="12sp"/>
+</LinearLayout>
+</LinearLayout>
+
+<LinearLayout android:id="@+id/mp_menu" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" android:background="@drawable/pm_card" android:elevation="1dp"/>
+
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="6dp" android:paddingTop="20dp" android:paddingBottom="10dp" android:text="@string/social_shared_section" android:textColor="@color/pm_teal" android:textSize="15sp" android:textStyle="bold"/>
+<LinearLayout android:id="@+id/mp_shared" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="6dp" android:paddingTop="8dp" android:paddingBottom="24dp" android:text="@string/social_sample_note" android:textColor="#858A90" android:textSize="12sp"/>
+</LinearLayout>
+</ScrollView>
+</LinearLayout>

@@ -2,6 +2,7 @@ package com.mobileprograming.teamproject.feature.project
 
 import androidx.lifecycle.ViewModel
 import com.example.ourroom.FurnitureCatalog
+import com.mobileprograming.teamproject.feature.social.SharedProjectInfo
 import java.util.UUID
 
 data class PmFurnitureUiModel(val id: String, val name: String, val category: String)
@@ -42,6 +43,15 @@ class PmProjectState : ViewModel() {
     fun saveProject(id: String?, name: String, shared: Boolean, baseRoomId: Int? = null) {
         if (id == null) projects = projects + PmProjectUiModel(UUID.randomUUID().toString(), name, shared, emptyList(), baseRoomId)
         else projects = projects.map { if (it.id == id) it.copy(name = name, shared = shared) else it }
+    }
+    /** 마이페이지/초대에서 생긴 공유 프로젝트를 이 목록에 맞춘다. (없으면 추가, 있으면 공유 표시) */
+    fun syncShared(shared: List<SharedProjectInfo>) {
+        val known = projects.map { it.id }.toSet()
+        val ids = shared.map { it.id }.toSet()
+        projects = projects.map { if (it.id in ids && !it.shared) it.copy(shared = true) else it } +
+            shared.filter { it.id !in known }.map {
+                PmProjectUiModel(it.id, it.name, true, listOf(PmLayoutPlanUiModel("${it.id}-1", "기본 배치안", emptyList())))
+            }
     }
     fun deleteProject(id: String) { projects = projects.filterNot { it.id == id } }
     private fun updatePlans(transform: (List<PmLayoutPlanUiModel>) -> List<PmLayoutPlanUiModel>) {

@@ -6,26 +6,30 @@
     android:layout_height="match_parent"
     android:background="@color/pm_background">
 
-    <!-- 상단 로고 및 타이틀 영역 -->
+    <!-- 상단 타이틀 바 (프로젝트 화면과 같은 모양) -->
     <TextView
         android:id="@+id/tvFurnitureLogo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="[로고, 가구 관리]"
-        android:textSize="24sp"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
+        android:background="@color/pm_card"
+        android:elevation="2dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/furniture_title"
+        android:textColor="@color/pm_ink"
+        android:textSize="20sp"
         android:textStyle="bold"
-        android:textColor="@android:color/black"
-        android:layout_marginTop="16dp"
-        android:layout_marginStart="16dp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- 가구 목록 리사이클러뷰 -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewFurniture"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="0dp"
+        android:paddingTop="12dp"
         android:paddingHorizontal="12dp"
         android:paddingBottom="88dp"
         android:clipToPadding="false"
@@ -49,6 +53,20 @@
         app:fabSize="normal"
         app:shapeAppearanceOverlay="@style/pm_RoundFab"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/tvEmptyFurniture"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="32dp"
+        android:text="@string/furniture_empty"
+        android:textColor="#858A90"
+        android:textSize="15sp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/tvFurnitureLogo"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

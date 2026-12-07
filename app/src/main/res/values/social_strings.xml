@@ -1,0 +1,79 @@
+<resources>
+    <string name="social_mypage_title">마이페이지</string>
+    <string name="social_sample_note">임시 데이터 · 앱 종료 시 변경 내용이 초기화됩니다</string>
+    <string name="social_stat_friends">친구</string>
+    <string name="social_stat_shared">공유 프로젝트</string>
+    <string name="social_stat_unread">새 알림</string>
+    <string name="social_menu_friends">친구 목록 · 추가</string>
+    <string name="social_menu_invites">받은 프로젝트 초대</string>
+    <string name="social_menu_notifications">알림</string>
+    <string name="social_shared_section">공유 프로젝트</string>
+    <string name="social_shared_empty">아직 공유 중인 프로젝트가 없어요. 배치 탭에서 프로젝트를 열고 공유 버튼을 눌러 친구를 초대해 보세요.</string>
+    <string name="social_role_owner">내가 만든 프로젝트</string>
+    <string name="social_role_editor">%1$s님의 프로젝트에 참여 중</string>
+    <string name="social_members_pending">참여자 %1$d명 · 초대 대기 %2$d명</string>
+    <string name="social_members">참여자 %1$d명</string>
+    <string name="social_plan_and_members">%1$d개 배치안 · 참여자 %2$d명</string>
+    <string name="social_back">뒤로</string>
+
+    <string name="social_friends_title">친구</string>
+    <string name="social_friend_add">+ 친구 추가</string>
+    <string name="social_friend_add_title">친구 추가</string>
+    <string name="social_friend_email_hint">친구의 이메일</string>
+    <string name="social_friend_send">요청 보내기</string>
+    <string name="social_section_incoming">받은 친구 요청</string>
+    <string name="social_section_outgoing">보낸 친구 요청</string>
+    <string name="social_section_friends">내 친구</string>
+    <string name="social_no_incoming">받은 요청이 없어요.</string>
+    <string name="social_no_outgoing">보낸 요청이 없어요.</string>
+    <string name="social_no_friends">아직 친구가 없어요. 위의 친구 추가로 이메일을 입력해 보세요.</string>
+    <string name="social_accept">수락</string>
+    <string name="social_decline">거절</string>
+    <string name="social_cancel_request">취소</string>
+    <string name="social_remove">삭제</string>
+    <string name="social_pending">응답 대기 중</string>
+    <string name="social_remove_title">친구를 삭제할까요?</string>
+    <string name="social_remove_message">%1$s님을 친구 목록에서 지웁니다. 보낸 프로젝트 초대 중 대기 중인 것도 취소돼요.</string>
+    <string name="social_err_invalid">이메일 형식을 확인해 주세요.</string>
+    <string name="social_err_self">내 이메일에는 요청을 보낼 수 없어요.</string>
+    <string name="social_err_not_found">가입된 사용자를 찾을 수 없어요.</string>
+    <string name="social_err_already_friend">이미 친구예요.</string>
+    <string name="social_err_already_requested">이미 친구 요청을 보냈어요.</string>
+    <string name="social_toast_requested">%1$s에게 친구 요청을 보냈어요.</string>
+    <string name="social_toast_became_friends">서로 요청을 보내 바로 친구가 되었어요.</string>
+    <string name="social_toast_accepted">%1$s님과 친구가 되었어요.</string>
+
+    <string name="social_invites_title">받은 프로젝트 초대</string>
+    <string name="social_invites_empty">받은 초대가 없어요.</string>
+    <string name="social_invite_from">%1$s님의 초대 · %2$s</string>
+    <string name="social_toast_joined">\'%1$s\' 프로젝트에 참여했어요.</string>
+
+    <string name="social_notifications_title">알림</string>
+    <string name="social_read_all">모두 읽음</string>
+    <string name="social_notifications_empty">새로운 알림이 없어요.</string>
+    <string name="social_go_friends">친구 보기</string>
+    <string name="social_go_invites">초대 보기</string>
+    <string name="social_new">새 알림</string>
+
+    <string name="social_share_title">%1$s 공유</string>
+    <string name="social_share_section_members">참여자</string>
+    <string name="social_share_section_friends">초대할 친구</string>
+    <string name="social_share_no_friends">초대할 수 있는 친구가 없어요. 마이페이지에서 친구를 먼저 추가해 주세요.</string>
+    <string name="social_share_not_owner">프로젝트 소유자만 친구를 초대할 수 있어요.</string>
+    <string name="social_share_invite">초대</string>
+    <string name="social_share_invited">초대함 · 취소</string>
+    <string name="social_share_member">참여 중</string>
+    <string name="social_share_owner_tag">소유자</string>
+    <string name="social_share_unknown">프로젝트 정보를 찾을 수 없어요.</string>
+    <string name="social_toast_invited">%1$s님을 초대했어요.</string>
+    <string name="social_toast_invite_failed">초대할 수 없는 상태예요.</string>
+
+    <string name="room_empty">아직 등록한 방이 없어요. 아래 + 버튼으로 방을 추가해 보세요.</string>
+    <string name="furniture_empty">아직 등록한 가구가 없어요. 아래 + 버튼으로 가구를 추가해 보세요.</string>
+    <string name="room_title">내 방</string>
+    <string name="furniture_title">내 가구</string>
+    <string name="room_create_title">방 만들기</string>
+    <string name="room_edit_title">방 수정</string>
+    <string name="furniture_create_title">가구 추가하기</string>
+    <string name="furniture_edit_title">가구 수정</string>
+</resources>

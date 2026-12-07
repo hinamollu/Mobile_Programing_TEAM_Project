@@ -14,6 +14,7 @@ class RoomEditActivity : AppCompatActivity() {
         setContentView(R.layout.activity_room_edit)
         findViewById<android.view.View>(R.id.roomEditForm).applyEditorInsets()
 
+        findViewById<android.view.View>(R.id.btnRoomBack).setOnClickListener { finish() }
         val roomId = intent.getIntExtra(EXTRA_ROOM_ID, 0)
         val current = RoomCatalog.find(roomId)
         if (roomId != 0 && current == null) {
@@ -21,6 +22,7 @@ class RoomEditActivity : AppCompatActivity() {
             return
         }
 
+        if (current != null) findViewById<android.widget.TextView>(R.id.tvRoomEditTitle).setText(R.string.room_edit_title)
         val name = findViewById<EditText>(R.id.etRoomName)
         val width = findViewById<EditText>(R.id.etWidth)
         val length = findViewById<EditText>(R.id.etHeight)

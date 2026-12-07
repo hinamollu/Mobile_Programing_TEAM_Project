@@ -36,8 +36,10 @@ class RoomFragment : Fragment() {
     }
 
     private fun refreshRooms() {
+        val rooms = RoomCatalog.snapshot()
+        requireView().findViewById<View>(R.id.tvEmptyRooms).visibility = if (rooms.isEmpty()) View.VISIBLE else View.GONE
         requireView().findViewById<RecyclerView>(R.id.recyclerViewRooms).adapter =
-            RoomAdapter(RoomCatalog.snapshot(), onEdit = { room ->
+            RoomAdapter(rooms, onEdit = { room ->
                 startActivity(Intent(requireContext(), RoomEditActivity::class.java)
                     .putExtra(RoomEditActivity.EXTRA_ROOM_ID, room.id))
             }, onDelete = { room ->

@@ -15,6 +15,7 @@ class FurnitureEditActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_furniture_edit)
         findViewById<android.view.View>(R.id.furnitureEditForm).applyEditorInsets()
+        findViewById<android.view.View>(R.id.btnFurnitureBack).setOnClickListener { finish() }
         val furnitureId = intent.getStringExtra(EXTRA_FURNITURE_ID)
         val current = furnitureId?.let(FurnitureCatalog::find)
         if (furnitureId != null && current == null) {
@@ -22,6 +23,7 @@ class FurnitureEditActivity : AppCompatActivity() {
             return
         }
 
+        if (current != null) findViewById<android.widget.TextView>(R.id.tvFurnitureEditTitle).setText(R.string.furniture_edit_title)
         val etFurnitureName = findViewById<EditText>(R.id.etFurnitureName)
         val etFurnitureWidth = findViewById<EditText>(R.id.etFurnitureWidth)
         val etFurnitureHeight = findViewById<EditText>(R.id.etFurnitureHeight)
