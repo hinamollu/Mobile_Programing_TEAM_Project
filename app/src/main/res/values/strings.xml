@@ -49,4 +49,25 @@
     <string name="furniture_form_size_note">위에서 내려다본 가로·세로와 바닥부터의 높이를 미터로 입력해 주세요.</string>
     <string name="furniture_form_create">가구 추가하기</string>
     <string name="form_save">저장하기</string>
+    <string name="friends_title">친구</string>
+    <string name="friends_add">친구 추가</string>
+    <string name="friends_add_title">친구 추가</string>
+    <string name="friends_email_hint">friend@example.com</string>
+    <string name="friends_send">요청 보내기</string>
+    <string name="friends_incoming">받은 요청</string>
+    <string name="friends_outgoing">보낸 요청</string>
+    <string name="friends_accept">수락</string>
+    <string name="friends_pending">수락 대기 중</string>
+    <string name="friends_manage">친구 관리 메뉴</string>
+    <string name="friends_remove">친구 삭제</string>
+    <string name="friends_remove_title">친구를 삭제하시겠습니까?</string>
+    <string name="friends_remove_message">%1$s님을 친구 목록에서 삭제합니다. 이미 함께 쓰는 프로젝트는 그대로 남습니다.</string>
+    <string name="friends_requested">%1$s님에게 친구 요청을 보냈어요.</string>
+    <string name="friends_accepted">%1$s님과 친구가 되었어요.</string>
+    <string name="friends_not_found">가입된 사용자를 찾을 수 없어요.</string>
+    <string name="friends_self">본인에게는 친구 요청을 보낼 수 없어요.</string>
+    <string name="friends_exists">이미 친구이거나 요청을 주고받은 사용자예요.</string>
+    <string name="empty_friends_title">아직 친구가 없어요</string>
+    <string name="empty_friends_message">친구를 추가하면 배치 프로젝트에 초대해 함께 꾸밀 수 있어요.</string>
+    <string name="empty_friends_action">친구 추가하기</string>
 </resources>
